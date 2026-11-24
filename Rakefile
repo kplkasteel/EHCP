@@ -25,6 +25,33 @@ def dotnet(*args)
   sh 'dotnet', *args
 end
 
+# Azure Pipelines sets TF_BUILD=True on every agent. Local runs leave it unset.
+def pipeline_run?
+  ENV['TF_BUILD'].to_s.casecmp?('true')
+end
+
+# Print output as it happens in the pipeline. Ruby buffers stdout when it's piped, which hides build lines.
+$stdout.sync = true if pipeline_run?
+
+# Tells the pipeline that a stage has started. Nothing is printed locally.
+def vso_set(name)
+  puts "##vso[task.setvariable variable=#{name}]true" if pipeline_run?
+end
+
+# In the pipeline, runs dotnet and saves its output to log_path. Locally, runs dotnet exactly as before.
+def dotnet_logged(args, log_path)
+  return dotnet(*args) unless pipeline_run?
+  puts "dotnet #{args.join(' ')}"
+  FileUtils.mkdir_p(File.dirname(log_path))
+  ok = File.open(log_path, 'w') do |log|
+    IO.popen(['dotnet', *args], err: [:child, :out]) do |io|
+      io.each_line { |line| print line; log.write(line) }
+    end
+    $?.success?
+  end
+  abort "dotnet #{args.first} failed (see #{log_path})" unless ok
+end
+
 # Azure sandbox. Must already exist; override with EHCP_RESOURCE_GROUP.
 RESOURCE_GROUP = ENV.fetch('EHCP_RESOURCE_GROUP', 'jamie-lupton-sandbox-rg')
 AZ_DEPLOYMENT = 'ehcp'
@@ -193,17 +220,19 @@ end
 
 desc 'Restore packages'
 task restore: :env do
-  dotnet 'restore', SOLUTION
+  dotnet_logged(['restore', SOLUTION], 'artifacts/build/restore.log')
 end
 
 desc 'Build solution'
 task build: :restore do
-  dotnet 'build', SOLUTION, '--no-restore'
+  dotnet_logged(['build', SOLUTION, '--no-restore'], 'artifacts/build/build.log')
 end
 
 desc 'Run unit and API tests'
 task unit: :build do
-  dotnet 'test', 'tests/Ehcp.Tests', '--no-build'
+  vso_set('UnitTestsStarted')
+  trx = pipeline_run? ? ['--logger', 'trx', '--results-directory', 'tests/Ehcp.Tests/TestResults'] : []
+  dotnet 'test', 'tests/Ehcp.Tests', '--no-build', *trx
 end
 
 desc 'Run the API (Azure Functions, port 5100) in the foreground'
@@ -237,6 +266,7 @@ end
 
 desc 'Run Reqnroll specs against already running services (see rake up)'
 task specs: [:build, :env] do
+  vso_set('SpecsStarted')
   ENV['EHCP_SKIP_HOST_BUILD'] = '1'
   clear_trx_results
   dotnet 'test', 'tests/Ehcp.Specs', '--no-build', '--settings', '.runsettings',
