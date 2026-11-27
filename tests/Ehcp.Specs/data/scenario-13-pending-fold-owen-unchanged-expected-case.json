@@ -1,0 +1,27 @@
+{
+  "id": "spec-case-owen-price",
+  "entityId": "spec-case-owen-price",
+  "name": "Owen Price",
+  "nhsNumber": "999 222 2224",
+  "dateOfBirth": "2012-10-10",
+  "relationships": [
+    {
+      "type": "parent",
+      "name": "Gwen Price",
+      "email": "gwen.price@example.com",
+      "phone": null,
+      "confidenceBand": "High",
+      "userStatus": null,
+      "sourceEmailId": null
+    }
+  ],
+  "attributes": [
+    {
+      "type": "dfeId",
+      "value": "D-95002",
+      "sourceEmailId": null
+    }
+  ],
+  "communications": [],
+  "conflicts": []
+}

@@ -4,18 +4,12 @@ namespace Ehcp.Application;
 
 internal static class PossibleMatchScorer
 {
+    private const int IdentifierMatchWeight = 10;
+
     // Each rule here represents independent evidence. Name matches are handled
     // separately so an exact name cannot also earn fuzzy-name and initials points.
     private static readonly WeightedRule[] Rules =
     [
-        new("NHS Number", 10, (child, candidate) =>
-            Shares(StrongIdentifiers.From(child).NhsNumbers, StrongIdentifiers.From(candidate).NhsNumbers)),
-        new("Synergy Number / Synergy ID", 10, (child, candidate) =>
-            Shares(StrongIdentifiers.From(child).SynergyId, StrongIdentifiers.From(candidate).SynergyId)),
-        new("DfE UPN", 10, (child, candidate) =>
-            Shares(StrongIdentifiers.From(child).DfeIds, StrongIdentifiers.From(candidate).DfeIds)),
-        new("Mosaic ID", 10, (child, candidate) =>
-            Shares(StrongIdentifiers.From(child).MosaicIds, StrongIdentifiers.From(candidate).MosaicIds)),
         new("DOB", 7, (child, candidate) =>
             child.DateOfBirth is not null && child.DateOfBirth == candidate.DateOfBirth),
         new("Parent Name / Parents Name", 2, (child, candidate) =>
@@ -32,9 +26,14 @@ internal static class PossibleMatchScorer
 
     public static PossibleCaseMatch Score(ExtractedChild child, CaseDocument candidate)
     {
+        StrongIdentifiers incoming = StrongIdentifiers.From(child);
+        StrongIdentifiers existing = StrongIdentifiers.From(candidate);
+        int identifierScore = IdentifierMatchWeight * StrongIdentifiers.Definitions.Count(definition =>
+            Shares(incoming[definition.Type], existing[definition.Type]));
+
         // The name rules form one evidence group: use the best match only.
         // Other independent evidence (DOB, IDs, relationships, attributes) remains additive.
-        double score = NameScore(child.Name, candidate.Name) + Rules
+        double score = identifierScore + NameScore(child.Name, candidate.Name) + Rules
             .Where(rule => rule.Matches(child, candidate))
             .Sum(rule => rule.Weight);
         return new PossibleCaseMatch(candidate.EntityId, BandFor(score), score);

@@ -16,6 +16,7 @@ public static class ProcessingDependencyInjection
         services.AddSingleton(graph);
         services.AddSingleton(extraction);
         services.AddScoped<ICaseLookup, CosmosCaseLookup>();
+        services.AddScoped<IPendingEmailLookup, CosmosPendingEmailLookup>();
         services.AddHttpClient<IGraphAPIService, GraphAPIService>()
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false });
         services.AddHttpClient<IEmailEntityExtractionService, HttpEmailEntityExtractionService>()

@@ -1,0 +1,21 @@
+[
+  {
+    "id": "{{emailId}}-p1",
+    "conversationId": "{{conversationId}}-p1",
+    "direction": "inbound",
+    "status": "Processed",
+    "receivedDateTime": "2026-10-01T09:00:00Z",
+    "children": [
+      {
+        "name": "Rosa",
+        "status": "Folded",
+        "nhsNumber": null,
+        "dateOfBirth": "2016-06-18",
+        "matchedCaseId": "{{caseAlias}}",
+        "possibleCaseMatches": [],
+        "relationships": [],
+        "attributes": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,71 @@
+[
+  {
+    "id": "{{emailId}}-p1",
+    "conversationId": "{{conversationId}}-p1",
+    "direction": "inbound",
+    "status": "Processed",
+    "receivedDateTime": "2026-10-01T09:00:00Z",
+    "children": [
+      {
+        "name": "Rosa Lindley",
+        "status": "Folded",
+        "nhsNumber": null,
+        "dateOfBirth": "2016-06-18",
+        "matchedCaseId": "{{caseAlias}}",
+        "possibleCaseMatches": [],
+        "relationships": [],
+        "attributes": []
+      }
+    ]
+  },
+  {
+    "id": "{{emailId}}-p2",
+    "conversationId": "{{conversationId}}-p2",
+    "direction": "inbound",
+    "status": "Processed",
+    "receivedDateTime": "2026-10-05T09:00:00Z",
+    "children": [
+      {
+        "name": "Rosa Lindley",
+        "status": "PendingMatch",
+        "nhsNumber": null,
+        "dateOfBirth": null,
+        "matchedCaseId": null,
+        "possibleCaseMatches": [
+          {
+            "entityId": "{{caseAlias}}",
+            "confidenceBand": "Low",
+            "score": 5
+          }
+        ],
+        "relationships": [],
+        "attributes": []
+      }
+    ]
+  },
+  {
+    "id": "{{emailId}}-p3",
+    "conversationId": "{{conversationId}}-p3",
+    "direction": "inbound",
+    "status": "Processed",
+    "receivedDateTime": "2026-10-10T09:00:00Z",
+    "children": [
+      {
+        "name": null,
+        "status": "PendingMatch",
+        "nhsNumber": null,
+        "dateOfBirth": "2016-06-18",
+        "matchedCaseId": null,
+        "possibleCaseMatches": [
+          {
+            "entityId": "{{caseAlias}}",
+            "confidenceBand": "Low",
+            "score": 7
+          }
+        ],
+        "relationships": [],
+        "attributes": []
+      }
+    ]
+  }
+]

@@ -9,6 +9,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IEmailProcessor, EmailProcessor>();
         services.AddScoped<IMatchingService, MatchingService>();
+        services.AddScoped<IPendingEmailReconciler, PendingEmailReconciler>();
         return services;
     }
 }

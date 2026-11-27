@@ -1,0 +1,74 @@
+[
+  {
+    "id": "{{emailId}}-p1",
+    "conversationId": "{{conversationId}}-p1",
+    "direction": "inbound",
+    "status": "Processed",
+    "receivedDateTime": "2026-10-01T09:00:00Z",
+    "children": [
+      {
+        "name": "Rosa Lindley",
+        "status": "Folded",
+        "nhsNumber": null,
+        "dateOfBirth": "2016-06-18",
+        "matchedCaseId": "{{caseAlias}}",
+        "possibleCaseMatches": [],
+        "relationships": [],
+        "attributes": []
+      }
+    ]
+  },
+  {
+    "id": "{{emailId}}-p2",
+    "conversationId": "{{conversationId}}-p2",
+    "direction": "inbound",
+    "status": "Processed",
+    "receivedDateTime": "2026-10-05T09:00:00Z",
+    "children": [
+      {
+        "name": "Rosa Lindley",
+        "status": "Folded",
+        "nhsNumber": null,
+        "dateOfBirth": "2016-06-18",
+        "matchedCaseId": "spec-case-owen-price",
+        "possibleCaseMatches": [],
+        "relationships": [],
+        "attributes": []
+      }
+    ]
+  },
+  {
+    "id": "{{emailId}}-p3",
+    "conversationId": "{{conversationId}}-p3",
+    "direction": "inbound",
+    "status": "Processed",
+    "receivedDateTime": "2026-10-10T09:00:00Z",
+    "children": [
+      {
+        "name": "Rosa Lindley",
+        "status": "Conflict",
+        "nhsNumber": null,
+        "dateOfBirth": "2016-06-18",
+        "matchedCaseId": null,
+        "possibleCaseMatches": [
+          {
+            "entityId": "spec-case-rosa-hart",
+            "confidenceBand": "Low",
+            "score": 3
+          }
+        ],
+        "relationships": [],
+        "attributes": []
+      }
+    ]
+  },
+  {
+    "id": "{{emailId}}-p4",
+    "conversationId": "{{conversationId}}-p4",
+    "direction": "inbound",
+    "status": "Discarded",
+    "receivedDateTime": "2026-10-12T09:00:00Z",
+    "children": [],
+    "rationale": "Email was marked as not relevant."
+  }
+]

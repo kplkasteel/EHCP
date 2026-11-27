@@ -23,10 +23,10 @@ internal static class CaseConflictFactory
         var matched = new List<string>();
         var differing = new List<string>();
 
-        Compare("NHS number", incoming.NhsNumbers, existing.NhsNumbers, matched, differing);
-        Compare("Synergy ID", incoming.SynergyId, existing.SynergyId, matched, differing);
-        Compare("DfE ID", incoming.DfeIds, existing.DfeIds, matched, differing);
-        Compare("Mosaic ID", incoming.MosaicIds, existing.MosaicIds, matched, differing);
+        foreach (IdentifierDefinition definition in StrongIdentifiers.Definitions)
+        {
+            Compare(definition.DisplayName, incoming[definition.Type], existing[definition.Type], matched, differing);
+        }
 
         if (child.DateOfBirth is DateOnly dateOfBirth
             && candidate.DateOfBirth is DateOnly existingDateOfBirth

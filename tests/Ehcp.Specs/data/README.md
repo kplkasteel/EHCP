@@ -29,6 +29,10 @@ Values in the AI column come from the feature file's Examples table, not from th
 | 8 Identifier differs | Email with a child whose identifier differs from the matched case is a conflict | 5 | Isla Patel, Ivy Chen | `scenario-8-low-match-identifier-mismatch-*` |
 | 9 Date of birth | Email with a child matching on date of birth folds on a parent match and stays pending without one | 4 | Noah Williams, Zara Ahmed | `scenario-9-low-match-dob-*` |
 | 10 Identifier conflicts (US-0008) | Email with a child whose identifiers conflict with existing cases lists the matching cases and flags each one | 10 | Ethan Clarke, Mia Roberts, Zoe Ward, Ava Turner | `scenario-10-identifier-conflict-*` |
+| 11 Identifier fold (US-0007) | Email with a child matching an existing case without conflicts folds and adds new information to the case | 13 | Ruby Evans, Iris Webb, Nora Field, Omar Sadiq, Leo Grant | `scenario-11-identifier-fold-*` |
+| 11 Changed information (US-0007) | Email with a child matching an existing case without conflicts folds and keeps both the old and the changed information | 18 | Freya Nolan, Hugo Marsh, Lena Frost | `scenario-11-changed-information-*` (email, queue and AI files shared with identifier fold) |
+| 12 Multiple children (US-0010) | Email with three children keeps each child's outcome separate | 1 | Ella Frame, Ben Carver, Tara Quinn, Max Doyle | `scenario-12-multi-child-*` |
+| 13 Earlier pending emails (US-0009) | Earlier pending emails matching a newly created case fold into it | 16 | Owen Price, Rosa Hart | `scenario-13-pending-fold-*` |
 
 `scenario-6-no-dob-match-possible-matches-*` exists here but no scenario in `GetEmail.feature` uses it. Treat it as unused until it is either wired in or removed.
 
@@ -72,6 +76,40 @@ Scenarios 5 and 6 seed the same two cases. Scenarios 7, 8 and 9 each seed their 
 | `spec-case-mia-roberts` | Mia Roberts | 2015-11-02 | 555 666 8889 | D-60002 | M-50002 | S-5556668 | Dan Roberts, dan.roberts@example.com | conflicts only when the email carries her DfE ID |
 | `spec-case-zoe-ward` | Zoe Ward | 2017-01-30 | 555 666 9990 | D-60003 | M-50003 | S-5556669 | Kim Ward, kim.ward@example.com | must never get a conflict |
 | `spec-case-ava-turner` | Ava Turner | 2016-08-15 | 555 666 1112 | none | none | none | Paul Turner, paul.turner@example.com | holds only an NHS number, so a new Synergy ID is not a conflict |
+
+### Scenario 11 cases
+
+| Case | Name | DOB | NHS | DfE | Mosaic | Synergy | Other | Parent | Role |
+|---|---|---|---|---|---|---|---|---|---|
+| `spec-case-ruby-evans` | Ruby Evans | none | 666 777 8889 | none | M-60001 | S-6667778 | GP Dr Shah; one earlier email | Tom Evans, tom.evans@example.com | main fold case |
+| `spec-case-iris-webb` | Iris Webb | 2013-12-05 | none | none | M-60004 | S-6667781 | none | Carl Webb, carl.webb@example.com | has no NHS number |
+| `spec-case-nora-field` | Nora Field | 2014-06-20 | 777 888 1112 | D-70003 | none | none | address 1 Oak Road; GP Dr Lane; sibling Max Field | Ann Field, ann.field@example.com | shares a DOB with Omar |
+| `spec-case-omar-sadiq` | Omar Sadiq | 2014-06-20 | 777 888 2223 | D-70004 | none | none | none | Hana Sadiq, hana.sadiq@example.com | must never change |
+| `spec-case-leo-grant` | Leo Grant | 2015-03-08 | 666 777 9990 | D-70005 | M-60005 | S-6667780 | none | Nina Grant, nina.grant@example.com | must never change |
+
+### Scenario 11 changed information cases
+
+| Case | Name | DOB | NHS | From the 2026-10-01 email | From the 2026-12-01 email | Role |
+|---|---|---|---|---|---|---|
+| `spec-case-freya-nolan` | Freya Nolan | 2014-09-02 | 555 666 7771 | DfE D-80001; school Oakfield Primary; address 1 Elm Road; GP Dr Shah; parent Paula Nolan, paula.old@example.com, 07700 900101 | none | older than the email |
+| `spec-case-hugo-marsh` | Hugo Marsh | 2013-04-17 | 555 666 7782 | DfE D-80002; GP Dr Lane | school Hillside Academy; parent Rita Marsh, rita.new@example.com, 07700 900202 | partly newer than the email |
+| `spec-case-lena-frost` | Lena Frost | 2012-11-23 | 555 666 7793 | none | none | must never change |
+
+### Scenario 12 cases
+
+| Case | Name | DOB | NHS | DfE | GP | Parent | Role |
+|---|---|---|---|---|---|---|---|
+| `spec-case-ella-frame` | Ella Frame | 2015-02-11 | 888 111 2223 | D-90001 | Dr Rowe | Joan Frame, joan.frame@example.com | child 1 folds into it |
+| `spec-case-ben-carver` | Ben Carver | 2016-05-22 | 888 111 3334 | D-90002 | Dr Pike | Lucy Carver, lucy.carver@example.com | possible match for child 2, must not change |
+| `spec-case-tara-quinn` | Tara Quinn | 2014-09-03 | 888 111 4445 | D-90003 | none | Neil Quinn, neil.quinn@example.com | child 3 conflicts with it |
+| `spec-case-max-doyle` | Max Doyle | 2013-07-14 | 888 111 5556 | D-90004 | none | Rose Doyle, rose.doyle@example.com | must not change |
+
+### Scenario 13 cases
+
+| Case | Name | DOB | NHS | DfE | Other | Parent | Role |
+|---|---|---|---|---|---|---|---|
+| `spec-case-owen-price` | Owen Price | 2012-10-10 | 999 222 2224 | D-95002 | none | Gwen Price, gwen.price@example.com | must never change |
+| `spec-case-rosa-hart` | Rosa Hart | 2014-01-09 | 999 222 3335 | D-95003 | address 5 Mill Lane; GP Dr Pike | Dawn Hart, dawn.hart@example.com | same first name as the created case, must never change |
 
 ## Retrieval, discard and single child
 
@@ -208,6 +246,90 @@ Every conflict example uses the name Ethan Clarke, parent Laura Clarke, laura.cl
 
 The conflict check reads each case from the API. `matchedOn` lists the strong IDs that match, then the strong IDs and date of birth that differ, using the names NHS number, Synergy ID, DfE ID, Mosaic ID and Date of birth. Names are never a conflict. The conflict's band is the band of that case's score.
 
+## Scenario 11: identifier fold (US-0007)
+
+Seeded: the five scenario 11 cases. Every example is Folded with no possible matches. The case after the fold is compared with `scenario-11-identifier-fold-<expectedCase>-expected-case.json`, and Leo Grant and Omar Sadiq must be unchanged. Added relationships and attributes carry the source email ID. Changed information is covered in the next section.
+
+| Example | AI-extracted child | Folds into | Case change besides the email | Rule path |
+|---|---|---|---|---|
+| `spec-u-nhs` | Ruby's NHS | `spec-case-ruby-evans` | email added, nothing else changes | 4, 5, 5b |
+| `spec-u-synergy` | Ruby's Synergy | `spec-case-ruby-evans` | email added, nothing else changes | 4, 5, 5b |
+| `spec-u-mosaic` | Ruby's Mosaic | `spec-case-ruby-evans` | email added, nothing else changes | 4, 5, 5b |
+| `spec-u-new-dob` | Ruby's NHS; DOB 2015-07-19 | `spec-case-ruby-evans` | DOB filled in | 4, 5, 5b |
+| `spec-u-new-parent` | Ruby's NHS; parents Tom Evans and Megan Evans | `spec-case-ruby-evans` | Megan added, Tom not added twice | 4, 5, 5b |
+| `spec-u-new-attributes` | Ruby's NHS; DfE D-70001; school; GP Dr Shah | `spec-case-ruby-evans` | DfE and school added, GP not added twice | 4, 5, 5b |
+| `spec-u-all-new` | Ruby's NHS and all of the new information above | `spec-case-ruby-evans` | all added once | 4, 5, 5b |
+| `spec-u-fills-nhs` | Iris's Mosaic; NHS 666 777 1110 | `spec-case-iris-webb` | NHS number filled in | 4, 5, 5b |
+| `spec-u-parent-match` | Name Ruby Evans; parent Tom Evans; school | `spec-case-ruby-evans` | school added | 4, 6, 6a |
+| `spec-u-new-id-parent-match` | Name Ruby Evans; parent Tom Evans; DfE D-70001, held by no case | `spec-case-ruby-evans` | DfE added, no new case | 4, 5, 6, 6a |
+| `spec-u-one-high` | Name Nora Field; DOB; address; GP; sibling; school (Nora High 21, Omar Low 7) | `spec-case-nora-field` | school added | 4, 6c, 7a |
+| `spec-u-one-medium` | Name Nora Field; DOB; parent Joe Field (Nora Medium 12, Omar Low 7) | `spec-case-nora-field` | Joe added | 4, 6c, 7d |
+| `spec-u-single-medium` | Name Iris Webb; DOB; school (Iris Medium 12) | `spec-case-iris-webb` | school added | 4, 6c, 8b |
+
+## Scenario 11: changed information (US-0007)
+
+The email is dated 2026-11-01 and every example is Folded. Information is never replaced, whichever email is newer: a different value is added next to the old one with its own source email ID. The date of a value is the date of that email, which is in the case's communications. A parent with a different email or phone is listed again, but blank details do not add a parent again. Fields on the root of the case, such as the name, stay as they were when the case was created.
+
+| Example | Folds into | Case change |
+|---|---|---|
+| `spec-w-dfe` | `spec-case-freya-nolan` | email added only |
+| `spec-w-same-information` | `spec-case-freya-nolan` | email added only, nothing added twice |
+| `spec-w-new-school` | `spec-case-freya-nolan` | both schools kept |
+| `spec-w-new-address-gp` | `spec-case-freya-nolan` | both addresses and both GPs kept |
+| `spec-w-new-parent-email` | `spec-case-freya-nolan` | parent listed twice, old and new email |
+| `spec-w-new-parent-phone` | `spec-case-freya-nolan` | parent listed twice, old and new phone |
+| `spec-w-new-name` | `spec-case-freya-nolan` | email added only, name not changed |
+| `spec-w-all-changed` | `spec-case-freya-nolan` | both schools, addresses, GPs and parent entries kept, name not changed |
+| `spec-w-changed-and-new` | `spec-case-freya-nolan` | both schools kept, sibling added |
+| `spec-w-left-out` | `spec-case-freya-nolan` | email added only, parent not listed again with blank details |
+| `spec-w-left-out-phone` | `spec-case-freya-nolan` | email added only, parent not listed again with a blank phone |
+| `spec-w-parent-match` | `spec-case-freya-nolan` | parent listed twice, old and new email (6a) |
+| `spec-w-no-identifier` | `spec-case-freya-nolan` | both schools kept (8b, Medium 12) |
+| `spec-w-older-school` | `spec-case-hugo-marsh` | both schools kept |
+| `spec-w-older-parent` | `spec-case-hugo-marsh` | parent listed twice, both emails and phones |
+| `spec-w-older-name` | `spec-case-hugo-marsh` | name kept |
+| `spec-w-older-new-address` | `spec-case-hugo-marsh` | missing address added |
+| `spec-w-older-and-newer` | `spec-case-hugo-marsh` | both schools and both GPs kept |
+
+## Scenario 12: multiple children (US-0010)
+
+One email holds three children and each gets its own outcome.
+
+| Child | AI-extracted child | Result | Case change | Rule path |
+|---|---|---|---|---|
+| 1 | Name Ella Frame; DOB 2015-02-11; school Hillside Primary | Folded to `spec-case-ella-frame` (Medium 12) | email and school added | 4, 6c, 8b |
+| 2 | Name Ben Moss; GP Dr Rowe | PendingMatch; Ben Carver Low 3 | none | 4, 6c, 8a |
+| 3 | Name Tara Quinn; NHS 888 111 4445; DOB 2014-09-03; DfE D-99999; parent Neil Quinn | Conflict; Tara High 26 | one conflict: High, "NHS number matches; DfE ID does not match" | 4, 5, 5a |
+
+Ben Moss has the same GP as Ella's case. GP adds to a score but does not find candidates, so Ella's case is listed for Ben only if one child's candidates are used for another.
+
+## Scenario 13: earlier pending emails (US-0009)
+
+The email that creates the case is the same in every example: Rosa Lindley, DOB 2016-06-18, NHS 999 222 1113, DfE D-95001, school Oakfield Primary, GP Dr Shah, parent Helen Lindley, dated 2026-11-01. The earlier emails are Processed and are seeded from `scenario-13-pending-fold-<earlierEmails>-emails.json`. After the case is created they must match `scenario-13-pending-fold-<earlierEmails>-expected-emails.json`, and the case must match `scenario-13-pending-fold-<expectedCase>-expected-case.json`. Each earlier email is compared only with the new case. Earlier emails are dated October 2026 unless shown. Their email IDs are the example's ID followed by `-p1`, `-p2` and so on.
+
+| Example | Earlier emails | Result | Rule |
+|---|---|---|---|
+| `spec-p-one-match` | Rosa Lindley, DOB | p1 Folded (Medium 12) | 8b |
+| `spec-p-three-matches` | three emails: Rosa Lindley, DOB | p1, p2, p3 Folded (Medium 12 each) | 8b |
+| `spec-p-none-relevant` | Kit Dale; Mia Lindley; Owen Price, each with another DOB | none changes | none |
+| `spec-p-mixed` | p1 Rosa Lindley, DOB; p2 Kit Dale; p3 Mia Lindley | p1 Folded, the others do not change | 8b |
+| `spec-p-first-name-dob` | Rosa, DOB | p1 Folded (Medium 10), case name stays Rosa Lindley | 8b |
+| `spec-p-name-parent` | Rosa Lindley, parent Helen Lindley, no DOB | p1 Folded (Low 9 with a parent match), parent not listed twice | 6a |
+| `spec-p-nhs-no-name` | NHS 999 222 1113, no name | p1 Folded | 5b |
+| `spec-p-low-matches` | p1 Rosa Lindley, DOB; p2 name only; p3 DOB only | p1 Folded; p2 PendingMatch, new case Low 5; p3 PendingMatch, new case Low 7 | 8b, 8a |
+| `spec-p-had-low-match` | Rosa Lindley, DOB, listing Rosa Hart Low 3 | p1 Folded, list cleared | 8b |
+| `spec-p-two-children` | one email: Kit Dale and Rosa Lindley, DOB | only Rosa Lindley Folded | 8b |
+| `spec-p-not-pending` | p1 Rosa Lindley, DOB; p2 already Folded to Owen Price; p3 Conflict; p4 Discarded | p1 Folded, the others do not change | 8b |
+| `spec-p-new-information` | Rosa Lindley, DOB; parents Helen and Joe Lindley; address; sibling; GP Dr Shah | p1 Folded; Joe, address and sibling added, Helen and GP not added twice | 8b |
+| `spec-p-older-changed` | dated 2026-10-01: Rosa Lindley, DOB; school Hillside Academy; GP Dr Lane | p1 Folded; both schools and both GPs kept | 8b |
+| `spec-p-newer-changed` | dated 2026-12-01: the same | p1 Folded; both schools and both GPs kept, newest email listed first | 8b |
+| `spec-p-other-case-only` | p1 Rosa Lindley, DOB; p2 Owen Price, DOB (Medium 12 for Owen Price only) | p1 Folded, p2 does not change | 8b |
+| `spec-p-both-cases` | Rosa Lindley, DOB; address 5 Mill Lane; GP Dr Pike (Medium 12 for the new case, Medium 10 for Rosa Hart) | p1 Folded to the new case | 8b |
+
+The seeded cases must never change. Open item: conflicts between an earlier email and the new case are not covered until their rules are defined. Other mailboxes are not covered, because the test setup has one mailbox.
+
+The step `the earlier emails should be retrieved matching "<file>"` compares every email in the file, and waits up to 10 seconds because earlier emails may be updated after the new email is Processed.
+
 ## Token reference
 
 The `case-creation-*` files are templates. The other fixtures are plain JSON except where noted. Values come from the scenario's `the scenario values are` and `the child identifiers are` tables.
@@ -218,8 +340,8 @@ The `case-creation-*` files are templates. The other fixtures are plain JSON exc
 | `{{childName:json}}`, `{{nhsNumber:json}}`, `{{dateOfBirth:json}}` | JSON literal, `null` when blank | child identifiers |
 | `{{attributes}}` | JSON array with `confidenceBand`, for the AI-extract input | other identifiers |
 | `{{expectedAttributes}}` | JSON array with `type` and `value` only, for the expected output | other identifiers |
-| `{{childRelationships}}` | one `parent` relationship, or `[]` | `childParentName` / `childParentEmail` |
-| `{{expectedRelationships}}` | same relationship as the API returns it (`confidenceBand: VeryLow`), or `[]` | `childParentName` / `childParentEmail` |
+| `{{childRelationships}}` | up to two `parent` relationships, or `[]` | `childParentName` / `childParentEmail`, `childParent2Name` / `childParent2Email` |
+| `{{expectedRelationships}}` | same relationships as the API returns them (`confidenceBand: VeryLow`), or `[]` | same as above |
 | `{{expectedMatches}}` | ordered `entityId:ConfidenceBand:score` list, or `[]` when blank | `expectedMatches` column |
 | `{{expectedStatus}}` | `PendingMatch` by default | `expectedStatus` column |
 | `{{expectedCaseId:json}}` | matched case ID, or `null` | `expectedCaseId` column |

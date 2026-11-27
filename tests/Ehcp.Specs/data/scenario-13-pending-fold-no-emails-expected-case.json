@@ -1,0 +1,47 @@
+{
+  "id": "{{caseAlias}}",
+  "entityId": "{{caseAlias}}",
+  "name": "Rosa Lindley",
+  "nhsNumber": "999 222 1113",
+  "dateOfBirth": "2016-06-18",
+  "relationships": [
+    {
+      "type": "parent",
+      "name": "Helen Lindley",
+      "email": "helen.lindley@example.com",
+      "phone": null,
+      "confidenceBand": "VeryLow",
+      "userStatus": null,
+      "sourceEmailId": "{{emailId}}"
+    }
+  ],
+  "attributes": [
+    {
+      "type": "dfeId",
+      "value": "D-95001",
+      "sourceEmailId": "{{emailId}}"
+    },
+    {
+      "type": "school",
+      "value": "Oakfield Primary",
+      "sourceEmailId": "{{emailId}}"
+    },
+    {
+      "type": "gp",
+      "value": "Dr Shah",
+      "sourceEmailId": "{{emailId}}"
+    }
+  ],
+  "communications": [
+    {
+      "emailId": "{{emailId}}",
+      "direction": "inbound",
+      "receivedDateTime": "2026-11-01T09:00:00+00:00",
+      "subject": "{{subject}}",
+      "summary": null,
+      "keyFacts": null,
+      "draftReply": null
+    }
+  ],
+  "conflicts": []
+}

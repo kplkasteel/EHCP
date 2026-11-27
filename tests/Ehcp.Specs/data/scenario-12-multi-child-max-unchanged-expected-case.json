@@ -1,0 +1,27 @@
+{
+  "id": "spec-case-max-doyle",
+  "entityId": "spec-case-max-doyle",
+  "name": "Max Doyle",
+  "nhsNumber": "888 111 5556",
+  "dateOfBirth": "2013-07-14",
+  "relationships": [
+    {
+      "type": "parent",
+      "name": "Rose Doyle",
+      "email": "rose.doyle@example.com",
+      "phone": null,
+      "confidenceBand": "High",
+      "userStatus": null,
+      "sourceEmailId": null
+    }
+  ],
+  "attributes": [
+    {
+      "type": "dfeId",
+      "value": "D-90004",
+      "sourceEmailId": null
+    }
+  ],
+  "communications": [],
+  "conflicts": []
+}

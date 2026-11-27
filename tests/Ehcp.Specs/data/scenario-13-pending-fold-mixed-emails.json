@@ -1,0 +1,59 @@
+[
+  {
+    "id": "{{emailId}}-p1",
+    "conversationId": "{{conversationId}}-p1",
+    "direction": "inbound",
+    "status": "Processed",
+    "receivedDateTime": "2026-10-01T09:00:00Z",
+    "children": [
+      {
+        "name": "Rosa Lindley",
+        "status": "PendingMatch",
+        "nhsNumber": null,
+        "dateOfBirth": "2016-06-18",
+        "matchedCaseId": null,
+        "possibleCaseMatches": [],
+        "relationships": [],
+        "attributes": []
+      }
+    ]
+  },
+  {
+    "id": "{{emailId}}-p2",
+    "conversationId": "{{conversationId}}-p2",
+    "direction": "inbound",
+    "status": "Processed",
+    "receivedDateTime": "2026-10-05T09:00:00Z",
+    "children": [
+      {
+        "name": "Kit Dale",
+        "status": "PendingMatch",
+        "nhsNumber": null,
+        "dateOfBirth": "2011-03-03",
+        "matchedCaseId": null,
+        "possibleCaseMatches": [],
+        "relationships": [],
+        "attributes": []
+      }
+    ]
+  },
+  {
+    "id": "{{emailId}}-p3",
+    "conversationId": "{{conversationId}}-p3",
+    "direction": "inbound",
+    "status": "Processed",
+    "receivedDateTime": "2026-10-10T09:00:00Z",
+    "children": [
+      {
+        "name": "Mia Lindley",
+        "status": "PendingMatch",
+        "nhsNumber": null,
+        "dateOfBirth": "2018-12-01",
+        "matchedCaseId": null,
+        "possibleCaseMatches": [],
+        "relationships": [],
+        "attributes": []
+      }
+    ]
+  }
+]

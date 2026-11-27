@@ -46,3 +46,14 @@ public interface IEmailProcessor
 {
     Task ProcessAsync(ProcessEmailMessage message, CancellationToken ct);
 }
+
+public interface IPendingEmailLookup
+{
+    IAsyncEnumerable<string> FindCandidatesAsync(
+        string mailboxId, CaseDocument createdCase, string triggeringEmailId, CancellationToken ct);
+}
+
+public interface IPendingEmailReconciler
+{
+    Task ReconcileAsync(string mailboxId, CaseDocument createdCase, string triggeringEmailId, CancellationToken ct);
+}

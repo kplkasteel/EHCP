@@ -157,7 +157,7 @@ public sealed partial class GetEmailSteps
                     }
                 }
                 catch (DocumentStoreException error) when (error.Failure == StoreFailure.NotFound) { }
-                await Task.Delay(TimeSpan.FromMilliseconds(500), timeout.Token);
+                await Task.Delay(TimeSpan.FromMilliseconds(100), timeout.Token);
             }
         }
         catch (OperationCanceledException) when (timeout.IsCancellationRequested) { }

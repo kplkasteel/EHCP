@@ -133,7 +133,7 @@ task specs: [:build, :env] do
   vso_set('SpecsStarted')
   ENV['EHCP_SKIP_HOST_BUILD'] = '1'
   clear_trx_results
-  dotnet 'test', 'tests/Ehcp.Specs', '--no-build', '--settings', '.runsettings',
+  dotnet 'test', 'tests/Ehcp.Specs', '--no-build', '--settings', '.runsettings', '--filter', 'Category!=wip',
     '--logger', 'trx', '--results-directory', 'tests/Ehcp.Specs/TestResults'
 end
 
@@ -191,7 +191,7 @@ end
 
 desc 'Run Reqnroll specs against the deployed Azure sandbox (run rake deploy first)'
 task test_remote: :build do
-  run_remote_specs
+  run_remote_specs('--filter', 'Category!=wip')
 end
 
 desc 'Run only @wip-tagged specs against the deployed Azure sandbox'

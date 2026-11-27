@@ -89,25 +89,50 @@ flowchart TD
 | 1 | Scenarios "Email with no child information is discarded with a rationale" and "An out-of-office reply is discarded with its rationale" |
 | 3a | spec-c-1, spec-c-2, spec-c-3 (creation outline) |
 | 3b | spec-f-no-evidence, spec-f-different-name-different-dob, scenario "Email with child information extracted but not enough to create a case" |
-| 5a | spec-s-nhs-conflict, spec-s-dfe-conflict, spec-s-mosaic-conflict, spec-s-synergy-attribute-conflict, spec-s-competing-ids, spec-s-same-case-two-ids, spec-s-competing-dob-ids, spec-s-exact-name-wrong-dob, spec-s-exact-name-competing-ids, spec-l-diff-nhs, spec-l-diff-mosaic, spec-l-diff-dfe, spec-l-diff-synergy, spec-l-diff-nhs-parent, spec-i-nhs-synergy-differs, spec-i-nhs-dfe-differs, spec-i-nhs-mosaic-differs, spec-i-dfe-nhs-differs, spec-i-synergy-nhs-differs, spec-i-mosaic-nhs-differs, spec-i-nhs-dob-differs, spec-i-nhs-two-ids-differ, spec-i-ids-two-cases |
+| 5a | spec-s-nhs-conflict, spec-s-dfe-conflict, spec-s-mosaic-conflict, spec-s-synergy-attribute-conflict, spec-s-competing-ids, spec-s-same-case-two-ids, spec-s-competing-dob-ids, spec-s-exact-name-wrong-dob, spec-s-exact-name-competing-ids, spec-l-diff-nhs, spec-l-diff-mosaic, spec-l-diff-dfe, spec-l-diff-synergy, spec-l-diff-nhs-parent, spec-i-nhs-synergy-differs, spec-i-nhs-dfe-differs, spec-i-nhs-mosaic-differs, spec-i-dfe-nhs-differs, spec-i-synergy-nhs-differs, spec-i-mosaic-nhs-differs, spec-i-nhs-dob-differs, spec-i-nhs-two-ids-differ, spec-i-ids-two-cases, scenario 12 "Email with three children keeps each child's outcome separate" (child 3, Tara Quinn) |
 | 5b | spec-s-nhs-fold, spec-s-dfe-fold, spec-s-mosaic-fold, spec-s-synergy-attribute-fold, spec-s-nhs-jones-fold, spec-s-dfe-jones-fold, spec-i-missing-id-folds |
 | 5c | **Not covered** |
 | 6a | spec-l-name-parent-email, spec-l-name-parent-name, spec-l-name-parent-only, spec-l-name-initials-parent, spec-l-dob-parent-email, spec-l-dob-parent-name |
 | 6b | **Not covered** |
-| 6c | spec-l-name-other-parent, spec-l-dob-other-name, spec-l-dob-no-name |
+| 6c | spec-l-name-other-parent, spec-l-dob-other-name, spec-l-dob-no-name, scenario 12 (child 1, Ella Frame; child 2, Ben Moss) |
 | 7a | **Not covered** |
 | 7b | spec-f-other-name-dob, spec-f-dob-only |
 | 7c | **Not covered** |
 | 7d | scenario-5-fuzzy-name-possible-matches, spec-f-fredd-dob, spec-f-fred-dob, spec-f-frederick-dob, spec-f-jones-dob, spec-f-fred-initial-dob, spec-f-jones-initial-dob, spec-f-exact-fred-dob, spec-f-exact-jones-dob, spec-f-full-lowercase-dob, spec-f-different-surname-dob, spec-f-fuzzy-first-name-dob |
 | 7e | **Not covered** |
-| 8a | spec-f-fuzzy-name-only, spec-f-fredd-name-only, spec-f-jones-name-only, spec-f-full-name-only, spec-f-jones-full-only, spec-f-different-dob, spec-f-full-lowercase-only, spec-l-name-other-parent, spec-l-dob-other-name, spec-l-dob-no-name |
-| 8b | **Not covered directly.** Medium cases in scenario 5 fold through 7d. |
+| 8a | spec-f-fuzzy-name-only, spec-f-fredd-name-only, spec-f-jones-name-only, spec-f-full-name-only, spec-f-jones-full-only, spec-f-different-dob, spec-f-full-lowercase-only, spec-l-name-other-parent, spec-l-dob-other-name, spec-l-dob-no-name, scenario 12 (child 2, Ben Moss, Low 3) |
+| 8b | scenario 12 (child 1, Ella Frame, Medium 12, single candidate). Medium cases in scenario 5 fold through 7d. |
 
 Rules 2 and 4 are routing steps and are exercised by every example that reaches them.
 
+## Re-matching earlier emails after a case is created
+
+When rule 3a creates a case, each earlier email with a PendingMatch child is checked again. Only that new case is a candidate. Other cases are never listed. Emails with Folded, Conflict or Discarded children are not checked.
+
+Each child is judged on its own, using rules 4 to 8. Attributes are copied onto the case, with the earlier email as source. Address and GP are not match evidence.
+
+| Example (`scenario-13-pending-fold`) | Earlier child | Rule | Result |
+|---|---|---|---|
+| one-match, three-matches | Name and DOB match | 6c, 8 | Folded to new case |
+| first-name-dob | First name and DOB match | 6c, 8 | Folded to new case |
+| name-parent | Name and parent match, no DOB | 6a | Folded to new case |
+| nhs-no-name | NHS number matches, no name | 5b | Folded to new case |
+| low-matches | Name only, or DOB only | 8a | PendingMatch, new case listed |
+| had-low-match | New case Medium, earlier Low match to another case | 7d | Folded to new case, Low match dropped |
+| mixed, two-children | Mixed matches within one email | Per child | Matching children fold, others stay PendingMatch |
+| none-relevant, other-case-only | Matches only another case | 3b | PendingMatch, no possible matches |
+| not-pending | Email already Folded, Conflict or Discarded | Not re-checked | Unchanged |
+| both-cases | Name and DOB match, address and GP match another case | 8 | Folded to new case, address and GP added |
+| new-information, older-changed, newer-changed | Name and DOB match, new or different attributes | 8 | Folded to new case, attributes kept side by side, no conflict |
+
+Coverage for this section is scenario 13 only.
+
 ## Open points
 
+- **Conflict between an earlier email and the new case:** not defined. Scenario 13 has no example.
+- **Attribute conflicts:** same-type attributes with different values are kept side by side. No rule defines a conflict for them, and the date of the email does not change the result.
+- **Scores:** the rules define bands only. Scenario 13 asserts exact scores (Low 5 and Low 7) in `possibleCaseMatches`.
 - **5c:** no example. The flow reads step 6 as checked first, so the create happens only when no parent fold applies.
 - **6b, 7a, 7c:** no example.
 - **7e:** not stated in the rule list. It follows from the answer "any other goes to conflict or pending". The answer names no route for two or more High or High with Medium, so 7e uses Conflict.
-- **8b:** no example with a single Medium or High candidate.
+- **8b:** resolved. Scenario 12 child 1 covers a single Medium candidate. High with no other candidates has no example.

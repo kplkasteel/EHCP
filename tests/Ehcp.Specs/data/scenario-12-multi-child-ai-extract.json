@@ -1,0 +1,52 @@
+{
+  "relevance": true,
+  "reliability": true,
+  "extractedChildren": [
+    {
+      "name": "Ella Frame",
+      "nhsNumber": null,
+      "dateOfBirth": "2015-02-11",
+      "relationships": [],
+      "attributes": [
+        {
+          "type": "school",
+          "value": "Hillside Primary",
+          "confidenceBand": "High"
+        }
+      ]
+    },
+    {
+      "name": "Ben Moss",
+      "nhsNumber": null,
+      "dateOfBirth": null,
+      "relationships": [],
+      "attributes": [
+        {
+          "type": "gp",
+          "value": "Dr Rowe",
+          "confidenceBand": "High"
+        }
+      ]
+    },
+    {
+      "name": "Tara Quinn",
+      "nhsNumber": "888 111 4445",
+      "dateOfBirth": "2014-09-03",
+      "relationships": [
+        {
+          "type": "parent",
+          "name": "Neil Quinn",
+          "email": "neil.quinn@example.com",
+          "phone": null
+        }
+      ],
+      "attributes": [
+        {
+          "type": "dfeId",
+          "value": "D-99999",
+          "confidenceBand": "High"
+        }
+      ]
+    }
+  ]
+}

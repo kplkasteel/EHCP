@@ -1,0 +1,76 @@
+{
+  "id": "scenario-12-multi-child",
+  "conversationId": "spec-thread-m01",
+  "direction": "inbound",
+  "status": "Processed",
+  "receivedDateTime": "2026-11-01T09:00:00Z",
+  "children": [
+    {
+      "name": "Ella Frame",
+      "status": "Folded",
+      "nhsNumber": null,
+      "dateOfBirth": "2015-02-11",
+      "matchedCaseId": "spec-case-ella-frame",
+      "possibleCaseMatches": [],
+      "relationships": [],
+      "attributes": [
+        {
+          "type": "school",
+          "value": "Hillside Primary"
+        }
+      ]
+    },
+    {
+      "name": "Ben Moss",
+      "status": "PendingMatch",
+      "nhsNumber": null,
+      "dateOfBirth": null,
+      "matchedCaseId": null,
+      "possibleCaseMatches": [
+        {
+          "entityId": "spec-case-ben-carver",
+          "confidenceBand": "Low",
+          "score": 3
+        }
+      ],
+      "relationships": [],
+      "attributes": [
+        {
+          "type": "gp",
+          "value": "Dr Rowe"
+        }
+      ]
+    },
+    {
+      "name": "Tara Quinn",
+      "status": "Conflict",
+      "nhsNumber": "888 111 4445",
+      "dateOfBirth": "2014-09-03",
+      "matchedCaseId": null,
+      "possibleCaseMatches": [
+        {
+          "entityId": "spec-case-tara-quinn",
+          "confidenceBand": "High",
+          "score": 26
+        }
+      ],
+      "relationships": [
+        {
+          "type": "parent",
+          "name": "Neil Quinn",
+          "email": "neil.quinn@example.com",
+          "phone": null,
+          "confidenceBand": "VeryLow",
+          "userStatus": null,
+          "sourceEmailId": null
+        }
+      ],
+      "attributes": [
+        {
+          "type": "dfeId",
+          "value": "D-99999"
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Ehcp.Core;
 using Microsoft.Extensions.Logging;
+using static Ehcp.Application.CaseMatchingPolicy;
 
 namespace Ehcp.Application;
 
@@ -93,19 +94,21 @@ public sealed class MatchingService(
         CancellationToken ct)
     {
         ExtractedChild child = request.Child;
+        string name = !string.IsNullOrWhiteSpace(child.Name)
+            ? child.Name : throw new DocumentValidationException("A child name is required to create a case.");
         string entityId = DeterministicEntityId(request.MailboxId, identifiers);
 
         var created = new CaseDocument(
             entityId,
             entityId,
-            child.Name,
+            name,
             child.CaseId,
             child.NhsNumber,
             child.DateOfBirth,
             [],
             [],
             [],
-            []);
+            []) { CreationEmailId = request.Email.Id };
 
         try
         {
@@ -123,16 +126,6 @@ public sealed class MatchingService(
         return rejected is null
             ? Result(child, ChildStatus.Folded, entityId)
             : Result(child, ChildStatus.Conflict, candidates: [rejected]);
-    }
-
-    private static bool Contradicts(ExtractedChild child, CaseDocument candidate)
-    {
-        StrongIdentifiers candidateIdentifiers = StrongIdentifiers.From(candidate);
-        return candidateIdentifiers.HasConflicts
-            || StrongIdentifiers.From(child).Contradicts(candidateIdentifiers)
-            || (child.DateOfBirth is not null
-                && candidate.DateOfBirth is not null
-                && child.DateOfBirth != candidate.DateOfBirth);
     }
 
     private static ChildResult Result(
@@ -309,17 +302,6 @@ public sealed class MatchingService(
             : Result(child, ChildStatus.Conflict, candidates: [rejected]);
     }
 
-    // A Medium or High score is enough on its own. Lower scores need a matching parent
-    // plus either name evidence or an exact date of birth.
-    private static bool IsCorroboratedWeakMatch(
-        ExtractedChild child,
-        CaseDocument candidate,
-        PossibleCaseMatch match) =>
-        match.ConfidenceBand is ConfidenceBand.Medium or ConfidenceBand.High
-        || (PossibleMatchScorer.HasParentMatch(child, candidate)
-            && (PossibleMatchScorer.NameScore(child.Name, candidate.Name) > 0
-                || (child.DateOfBirth is not null && child.DateOfBirth == candidate.DateOfBirth)));
-
     private static bool RequiresConflictReview(
         ExtractedChild child,
         StrongIdentifiers identifiers,
@@ -338,11 +320,17 @@ public sealed class MatchingService(
     }
 
     // This priority order is part of the ID contract: changing it would give existing children new case IDs.
-    private static string PrimaryIdentity(StrongIdentifiers identifiers) =>
-        identifiers.NhsNumbers.Count > 0 ? "nhs:" + identifiers.NhsNumbers[0]
-        : identifiers.SynergyId.Count > 0 ? "case:" + identifiers.SynergyId[0]
-        : identifiers.DfeIds.Count > 0 ? "dfe:" + identifiers.DfeIds[0]
-        : "mosaic:" + identifiers.MosaicIds[0];
+    private static string PrimaryIdentity(StrongIdentifiers identifiers)
+    {
+        foreach (IdentifierDefinition definition in StrongIdentifiers.Definitions)
+        {
+            IReadOnlyList<string> values = identifiers[definition.Type];
+            if (values.Count > 0)
+                return definition.IdentityPrefix + ":" + values[0];
+        }
+    
+        throw new DocumentValidationException("A strong identifier is required to generate a case ID.");
+    }
 
     private sealed record MatchRequest(
         string MailboxId,

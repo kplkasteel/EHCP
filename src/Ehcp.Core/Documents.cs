@@ -94,4 +94,9 @@ public sealed record CaseDocument(
     IReadOnlyList<Relationship> Relationships,
     IReadOnlyList<CaseAttribute> Attributes,
     IReadOnlyList<Communication> Communications,
-    IReadOnlyList<Conflict> Conflicts);
+    IReadOnlyList<Conflict> Conflicts)
+{
+    // Persisted by the document store, but not part of the public case response.
+    [JsonIgnore]
+    public string? CreationEmailId { get; init; }
+}

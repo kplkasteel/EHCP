@@ -16,6 +16,7 @@ public static class DocumentRules
 
     public static void Validate(EmailDocument document)
     {
+        ArgumentNullException.ThrowIfNull(document);
         if (!Enum.IsDefined(document.Status)) throw new DocumentValidationException("Invalid email processing status.");
         ValidateId(document.Id);
         Required(document.ConversationId, "conversationId");
@@ -44,7 +45,9 @@ public static class DocumentRules
 
     public static void Validate(CaseDocument document)
     {
+        ArgumentNullException.ThrowIfNull(document);
         ValidateId(document.Id);
+        if (document.CreationEmailId is not null) ValidateId(document.CreationEmailId);
         if (document.Id != document.EntityId)
             throw new DocumentValidationException(
                 "Case id must equal entityId; caseId is the separate Synergy reference.");

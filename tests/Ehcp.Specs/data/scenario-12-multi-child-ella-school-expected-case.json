@@ -1,0 +1,47 @@
+{
+  "id": "spec-case-ella-frame",
+  "entityId": "spec-case-ella-frame",
+  "name": "Ella Frame",
+  "nhsNumber": "888 111 2223",
+  "dateOfBirth": "2015-02-11",
+  "relationships": [
+    {
+      "type": "parent",
+      "name": "Joan Frame",
+      "email": "joan.frame@example.com",
+      "phone": null,
+      "confidenceBand": "High",
+      "userStatus": null,
+      "sourceEmailId": null
+    }
+  ],
+  "attributes": [
+    {
+      "type": "dfeId",
+      "value": "D-90001",
+      "sourceEmailId": null
+    },
+    {
+      "type": "gp",
+      "value": "Dr Rowe",
+      "sourceEmailId": null
+    },
+    {
+      "type": "school",
+      "value": "Hillside Primary",
+      "sourceEmailId": "scenario-12-multi-child"
+    }
+  ],
+  "communications": [
+    {
+      "emailId": "scenario-12-multi-child",
+      "direction": "inbound",
+      "receivedDateTime": "2026-11-01T09:00:00+00:00",
+      "subject": "Request for support for three children",
+      "summary": null,
+      "keyFacts": null,
+      "draftReply": null
+    }
+  ],
+  "conflicts": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "spec-case-ben-carver",
+  "entityId": "spec-case-ben-carver",
+  "name": "Ben Carver",
+  "nhsNumber": "888 111 3334",
+  "dateOfBirth": "2016-05-22",
+  "relationships": [
+    {
+      "type": "parent",
+      "name": "Lucy Carver",
+      "email": "lucy.carver@example.com",
+      "phone": null,
+      "confidenceBand": "High",
+      "userStatus": null,
+      "sourceEmailId": null
+    }
+  ],
+  "attributes": [
+    {
+      "type": "dfeId",
+      "value": "D-90002",
+      "sourceEmailId": null
+    },
+    {
+      "type": "gp",
+      "value": "Dr Pike",
+      "sourceEmailId": null
+    }
+  ],
+  "communications": [],
+  "conflicts": []
+}

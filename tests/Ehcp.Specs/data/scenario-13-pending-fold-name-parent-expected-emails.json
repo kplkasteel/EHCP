@@ -1,0 +1,31 @@
+[
+  {
+    "id": "{{emailId}}-p1",
+    "conversationId": "{{conversationId}}-p1",
+    "direction": "inbound",
+    "status": "Processed",
+    "receivedDateTime": "2026-10-01T09:00:00Z",
+    "children": [
+      {
+        "name": "Rosa Lindley",
+        "status": "Folded",
+        "nhsNumber": null,
+        "dateOfBirth": null,
+        "matchedCaseId": "{{caseAlias}}",
+        "possibleCaseMatches": [],
+        "relationships": [
+          {
+            "type": "parent",
+            "name": "Helen Lindley",
+            "email": "helen.lindley@example.com",
+            "phone": null,
+            "confidenceBand": "VeryLow",
+            "userStatus": null,
+            "sourceEmailId": null
+          }
+        ],
+        "attributes": []
+      }
+    ]
+  }
+]

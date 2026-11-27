@@ -32,10 +32,18 @@ public sealed class CosmosDocumentStore<T>(CosmosClient client, CosmosSettings s
     {
         JsonObject node = JsonSerializer.SerializeToNode(document, JsonOptions)!.AsObject();
         if (document is EmailDocument email) node["ttl"] = DocumentRules.EmailTtl(email);
+        if (document is CaseDocument { CreationEmailId: not null } record)
+            node["creationEmailId"] = record.CreationEmailId;
         return node;
     }
-    private static StoredDocument<T> Result(ItemResponse<JsonObject> response) =>
-        new(response.Resource.Deserialize<T>(JsonOptions)!, response.ETag);
+    private static StoredDocument<T> Result(ItemResponse<JsonObject> response)
+    {
+        T document = response.Resource.Deserialize<T>(JsonOptions)
+            ?? throw new DocumentValidationException("The stored document is empty.");
+        if (document is CaseDocument record)
+            document = (T)(object)(record with { CreationEmailId = response.Resource["creationEmailId"]?.GetValue<string>() });
+        return new(document, response.ETag);
+    }
 
     public Task<StoredDocument<T>> ReadAsync(string mailboxId, string id, CancellationToken cancellationToken) =>
         Translate(async () => Result(await Container(mailboxId).ReadItemAsync<JsonObject>(id,

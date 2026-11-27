@@ -1,0 +1,112 @@
+[
+  {
+    "id": "spec-case-ella-frame",
+    "entityId": "spec-case-ella-frame",
+    "name": "Ella Frame",
+    "nhsNumber": "888 111 2223",
+    "dateOfBirth": "2015-02-11",
+    "relationships": [
+      {
+        "type": "parent",
+        "name": "Joan Frame",
+        "email": "joan.frame@example.com",
+        "phone": null,
+        "confidenceBand": "High"
+      }
+    ],
+    "attributes": [
+      {
+        "type": "dfeId",
+        "value": "D-90001",
+        "confidenceBand": "High"
+      },
+      {
+        "type": "gp",
+        "value": "Dr Rowe",
+        "confidenceBand": "High"
+      }
+    ],
+    "communications": [],
+    "conflicts": []
+  },
+  {
+    "id": "spec-case-ben-carver",
+    "entityId": "spec-case-ben-carver",
+    "name": "Ben Carver",
+    "nhsNumber": "888 111 3334",
+    "dateOfBirth": "2016-05-22",
+    "relationships": [
+      {
+        "type": "parent",
+        "name": "Lucy Carver",
+        "email": "lucy.carver@example.com",
+        "phone": null,
+        "confidenceBand": "High"
+      }
+    ],
+    "attributes": [
+      {
+        "type": "dfeId",
+        "value": "D-90002",
+        "confidenceBand": "High"
+      },
+      {
+        "type": "gp",
+        "value": "Dr Pike",
+        "confidenceBand": "High"
+      }
+    ],
+    "communications": [],
+    "conflicts": []
+  },
+  {
+    "id": "spec-case-tara-quinn",
+    "entityId": "spec-case-tara-quinn",
+    "name": "Tara Quinn",
+    "nhsNumber": "888 111 4445",
+    "dateOfBirth": "2014-09-03",
+    "relationships": [
+      {
+        "type": "parent",
+        "name": "Neil Quinn",
+        "email": "neil.quinn@example.com",
+        "phone": null,
+        "confidenceBand": "High"
+      }
+    ],
+    "attributes": [
+      {
+        "type": "dfeId",
+        "value": "D-90003",
+        "confidenceBand": "High"
+      }
+    ],
+    "communications": [],
+    "conflicts": []
+  },
+  {
+    "id": "spec-case-max-doyle",
+    "entityId": "spec-case-max-doyle",
+    "name": "Max Doyle",
+    "nhsNumber": "888 111 5556",
+    "dateOfBirth": "2013-07-14",
+    "relationships": [
+      {
+        "type": "parent",
+        "name": "Rose Doyle",
+        "email": "rose.doyle@example.com",
+        "phone": null,
+        "confidenceBand": "High"
+      }
+    ],
+    "attributes": [
+      {
+        "type": "dfeId",
+        "value": "D-90004",
+        "confidenceBand": "High"
+      }
+    ],
+    "communications": [],
+    "conflicts": []
+  }
+]
