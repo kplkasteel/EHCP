@@ -1,0 +1,11 @@
+{
+  "id": "spec-case-bella-ford",
+  "entityId": "spec-case-bella-ford",
+  "name": "Bella Ford",
+  "nhsNumber": "131 313 0002",
+  "dateOfBirth": "2014-03-02",
+  "relationships": [],
+  "attributes": [],
+  "communications": [],
+  "conflicts": []
+}

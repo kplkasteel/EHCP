@@ -1,0 +1,27 @@
+{
+  "id": "spec-case-zoe-quill",
+  "entityId": "spec-case-zoe-quill",
+  "name": "Zoe Quill",
+  "nhsNumber": "131 313 0099",
+  "dateOfBirth": "2009-09-09",
+  "relationships": [
+    {
+      "type": "parent",
+      "name": "Yan Quill",
+      "email": "yan.quill@example.com",
+      "phone": null,
+      "confidenceBand": "High",
+      "userStatus": null,
+      "sourceEmailId": null
+    }
+  ],
+  "attributes": [
+    {
+      "type": "dfeId",
+      "value": "D-81099",
+      "sourceEmailId": null
+    }
+  ],
+  "communications": [],
+  "conflicts": []
+}

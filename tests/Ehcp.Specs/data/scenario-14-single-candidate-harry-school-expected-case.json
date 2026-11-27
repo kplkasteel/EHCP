@@ -1,0 +1,57 @@
+{
+  "id": "spec-case-harry-stone",
+  "entityId": "spec-case-harry-stone",
+  "name": "Harry Stone",
+  "nhsNumber": "121 212 3434",
+  "dateOfBirth": "2015-04-18",
+  "relationships": [
+    {
+      "type": "parent",
+      "name": "Kate Stone",
+      "email": "kate.stone@example.com",
+      "phone": null,
+      "confidenceBand": "High",
+      "userStatus": null,
+      "sourceEmailId": null
+    }
+  ],
+  "attributes": [
+    {
+      "type": "mosaicId",
+      "value": "M-71001",
+      "sourceEmailId": null
+    },
+    {
+      "type": "address",
+      "value": "4 Park Lane",
+      "sourceEmailId": null
+    },
+    {
+      "type": "gp",
+      "value": "Dr Moss",
+      "sourceEmailId": null
+    },
+    {
+      "type": "siblings",
+      "value": "Lily Stone",
+      "sourceEmailId": null
+    },
+    {
+      "type": "school",
+      "value": "Park Primary",
+      "sourceEmailId": "{{emailId}}"
+    }
+  ],
+  "communications": [
+    {
+      "emailId": "{{emailId}}",
+      "direction": "inbound",
+      "receivedDateTime": "2026-11-01T09:00:00+00:00",
+      "subject": "{{subject}}",
+      "summary": null,
+      "keyFacts": null,
+      "draftReply": null
+    }
+  ],
+  "conflicts": []
+}

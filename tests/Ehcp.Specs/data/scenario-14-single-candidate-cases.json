@@ -1,0 +1,49 @@
+[
+  {
+    "id": "spec-case-harry-stone",
+    "entityId": "spec-case-harry-stone",
+    "name": "Harry Stone",
+    "nhsNumber": "121 212 3434",
+    "dateOfBirth": "2015-04-18",
+    "relationships": [
+      {
+        "type": "parent",
+        "name": "Kate Stone",
+        "email": "kate.stone@example.com",
+        "phone": null,
+        "confidenceBand": "High"
+      }
+    ],
+    "attributes": [
+      { "type": "mosaicId", "value": "M-71001", "confidenceBand": "High" },
+      { "type": "address", "value": "4 Park Lane", "confidenceBand": "High" },
+      { "type": "gp", "value": "Dr Moss", "confidenceBand": "High" },
+      { "type": "siblings", "value": "Lily Stone", "confidenceBand": "High" }
+    ],
+    "communications": [],
+    "conflicts": []
+  }
+  ,
+  {
+    "id": "spec-case-ruth-ellis",
+    "entityId": "spec-case-ruth-ellis",
+    "name": "Ruth Ellis",
+    "nhsNumber": "121 212 5656",
+    "dateOfBirth": "2012-02-02",
+    "relationships": [
+      {
+        "type": "parent",
+        "name": "Paul Ellis",
+        "email": "paul.ellis@example.com",
+        "phone": null,
+        "confidenceBand": "High"
+      }
+    ],
+    "attributes": [
+      { "type": "dfeId", "value": "D-71002", "confidenceBand": "High" },
+      { "type": "mosaicId", "value": "M-71002", "confidenceBand": "High" }
+    ],
+    "communications": [],
+    "conflicts": []
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "id": "spec-case-ruth-ellis",
+  "entityId": "spec-case-ruth-ellis",
+  "name": "Ruth Ellis",
+  "nhsNumber": "121 212 5656",
+  "dateOfBirth": "2012-02-02",
+  "relationships": [
+    {
+      "type": "parent",
+      "name": "Paul Ellis",
+      "email": "paul.ellis@example.com",
+      "phone": null,
+      "confidenceBand": "High",
+      "userStatus": null,
+      "sourceEmailId": null
+    }
+  ],
+  "attributes": [
+    {
+      "type": "dfeId",
+      "value": "D-71002",
+      "sourceEmailId": null
+    },
+    {
+      "type": "mosaicId",
+      "value": "M-71002",
+      "sourceEmailId": null
+    }
+  ],
+  "communications": [],
+  "conflicts": []
+}
