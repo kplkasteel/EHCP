@@ -1,0 +1,26 @@
+{
+  "name": "ehcp-ui-tests",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright BDD UI tests for the Email AI Assistant Outlook add-in. Self-contained so it can move to its own repo later.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "bddgen": "bddgen",
+    "test": "bddgen && playwright test",
+    "test:wip": "bddgen && playwright test --grep @wip --grep-invert @manual",
+    "test:ui": "bddgen && playwright test --ui",
+    "list": "bddgen && playwright test --list",
+    "list:wip": "bddgen && playwright test --list --grep @wip",
+    "list:manual:wip": "bddgen && playwright test --list --grep @manual",
+    "report": "playwright show-report",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4",
+    "playwright-bdd": "9.2.1",
+    "typescript": "7.0.2"
+  }
+}

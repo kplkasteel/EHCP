@@ -1,0 +1,79 @@
+# Ehcp.UiTests
+
+UI tests for the **Email AI Assistant** Outlook add-in. They're written as BDD scenarios (Gherkin, Given/When/Then), the same style as the Reqnroll specs in `tests/Ehcp.Specs`, and run with [Playwright](https://playwright.dev) through [playwright-bdd](https://vitalets.github.io/playwright-bdd), using TypeScript for the step code. Owned by QA.
+
+This folder is **self-contained**, so it can move to its own repository later (or into a shared test repo if ASC goes ahead):
+
+- It has its own `package.json`, lock file, Node version (`.nvmrc`), TypeScript settings and `.gitignore`.
+- It has no links into the rest of the repo. It doesn't import the add-in's source code or read the Specs data files.
+- It reads every setting from environment variables.
+- It isn't part of the .NET solution, so `dotnet build` and `dotnet test` never touch it.
+
+## Prerequisites
+
+- Node.js 24 (the same version the pipeline uses)
+- Browsers: `npx playwright install chromium` (Edge uses the installed Microsoft Edge)
+
+## How it works
+
+1. You write scenarios in `features/*.feature`.
+2. You write the code for each step in `steps/*.ts`, using `Given`, `When` and `Then` from `steps/fixtures.ts`.
+3. `bddgen` turns the feature files into Playwright tests in `.features-gen/`. That folder is generated and not committed. Every `npm` command below runs `bddgen` first.
+4. If a step has no code yet, its scenario **fails** when run ("Missing step"). It never passes by mistake.
+
+## Commands
+
+Run these from this folder:
+
+| Command | What it does |
+|---|---|
+| `npm ci` | Install the packages from the lock file |
+| `npm test` | Run the ready scenarios. `@wip` scenarios are skipped |
+| `npm run test:ui` | Open Playwright's visual runner, for writing and debugging |
+| `npm run test:wip` | Run the automated `@wip` scenarios on purpose. They fail until their steps exist |
+| `npm run list` | List the scenarios a normal run would pick up |
+| `npm run list:wip` | List every `@wip` scenario |
+| `npm run list:manual:wip` | List the manual checks (the Outlook smoke test) |
+| `npm run report` | Open the last HTML report |
+| `npm run lint` | Type-check the step code |
+
+## Settings (environment variables)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `UI_BASE_URL` | `https://localhost:3000` | Address of the add-in web app |
+| `CI` | not set | Set by the pipeline. Turns on retries, the JUnit report (`test-results/junit.xml`) and stops `.only` |
+
+## Tags
+
+| Tag | Meaning |
+|---|---|
+| `@wip` | Not ready yet. Skipped by a normal run and by the pipeline |
+| `@manual` | Needs real Outlook Web, so it's checked by hand. These make up the smoke test checklist and are never automated |
+| `@automate` | Planned as an automated test. Edge runs only these; Chrome runs everything |
+| `@US-0011` etc. | The user story the scenarios cover |
+
+"TBC" in a feature file marks an expected result that's waiting on an open question.
+
+Don't put `@fixme` or `@skip` on a Feature line, or on every scenario in a file: playwright-bdd then leaves the whole file out, and it won't even be listed.
+
+## Layout
+
+```
+features/  Gherkin feature files, one per story (e.g. us-0011-addin-shell.feature)
+steps/     step code; fixtures.ts holds the shared Given/When/Then and fixtures
+pages/     page objects (added when the app exists)
+mocks/     fake API responses and a fake office.js (added when needed)
+```
+
+## Current status
+
+- **US-0011 (5103):** 31 planned scenarios (20 manual, 11 to automate), all `@wip`. The add-in isn't built yet.
+- **Not yet hooked into the pipeline.** The plan is to add a `rake ui` task and a separate pipeline template that publishes the JUnit results. This will be agreed with the devs first.
+
+## Moving this folder to its own repo
+
+1. Copy this folder to the root of the new repo, keeping its git history (for example with `git subtree split --prefix tests/Ehcp.UiTests`).
+2. Move the pipeline template for these tests across, and change its working directory to the new repo root.
+3. Set `UI_BASE_URL` (and any later variables) in the new pipeline.
+4. Remove the `rake ui` task from this repo.
