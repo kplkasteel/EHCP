@@ -51,6 +51,7 @@ Run these from this folder:
 | `@wip` | Not ready yet. Skipped by a normal run and by the pipeline |
 | `@manual` | Needs real Outlook Web, so it's checked by hand. These make up the smoke test checklist and are never automated |
 | `@automate` | Planned as an automated test. Edge runs only these; Chrome runs everything |
+| `@e2e` | Automated, but needs the real API and seeded data (`rake up`), not fake responses |
 | `@US-0011` etc. | The user story the scenarios cover |
 
 "TBC" in a feature file marks an expected result that's waiting on an open question.
@@ -69,6 +70,7 @@ mocks/     fake API responses and a fake office.js (added when needed)
 ## Current status
 
 - **US-0011 (5103):** 39 planned tests (20 manual, 19 to automate), all `@wip`. They've been updated to match the first version of the app (`src/ehcp.assistant`). The step code isn't written yet.
+- **US-0012 (5112):** 30 planned tests (28 automated with fake API responses, 2 end-to-end against `rake up`), all `@wip`. The `@e2e` tag marks tests that need the real API and seeded data.
 - **Not yet hooked into the pipeline.** The plan is to add a `rake ui` task and a separate pipeline template that publishes the JUnit results. This will be agreed with the devs first.
 
 ## Moving this folder to its own repo
