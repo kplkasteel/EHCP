@@ -537,7 +537,6 @@ Feature: Retrieve email
       | spec-i-ids-two-cases       | spec-thread-i09 | Sam Example | sam.example@example.com | Ethan Clarke | 555 666 7778 | 2016-04-10  |          | D-60002 |           | Laura Clarke    | laura.clarke@example.com | Conflict       |                      | spec-case-ethan-clarke:High:26;spec-case-mia-roberts:Medium:10 | High: NHS number matches; DfE ID does not match              | Medium: DfE ID matches; NHS number and Date of birth do not match |             |             |
       | spec-i-missing-id-folds    | spec-thread-i10 | Sam Example | sam.example@example.com | Ava Turner   | 555 666 1112 | 2016-08-15  |          |         | S-5551112 | Paul Turner     | paul.turner@example.com  | Folded         | spec-case-ava-turner |                                                                |                                                              |                                                                   |             |             |
 
-  @wip
   Scenario: Email with three children keeps each child's outcome separate
     Given the mailbox "ehcp-team-shared-1" is selected
     And the scenario values are
