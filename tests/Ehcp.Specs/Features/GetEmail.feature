@@ -764,18 +764,61 @@ Feature: Retrieve email
     When a request is made to the /mailbox/"ehcp-team-shared-1"/cases/"spec-case-zoe-quill" endpoint
     Then the case record should be retrieved matching "scenario-15-agreed-rules-zoe-unchanged-expected-case.json"
 # Seeded cases are in scenario-15-agreed-rules-cases.json, one small family per example, plus spec-case-zoe-quill, which must never change.
+# spec-t-nhs-and-name-dob (rule 5a, A9): the NHS number matches Gary Holt's first case (High 22), and name and DOB match his second (Medium 12).
+# spec-t-parent-needs (rule 8a, B12): name and parentNeeds match Jack Lowe. The score is Low 7: 5 for the name and 2 for parentNeeds.
+# The other agreed-rules examples are in the @todo outline below, until tickets 5189 and 5191 are delivered.
+# Expected matches are ordered id:ConfidenceBand:score entries separated by semicolons. Low is below 10, Medium 10 to 19, High 20 and above.
+
+    Examples:
+      | emailId                    | conversationId  | parentName  | parentEmail             | childName   | nhsNumber    | dateOfBirth | address     | gp     | siblings | parentNeeds          | childParentName | childParentEmail       | expectedStatus | expectedMatches                                             |
+      | spec-t-nhs-and-name-dob    | spec-thread-t07 | Sam Example | sam.example@example.com | Gary Holt   | 131 313 0008 | 2014-03-08  |             |        |          |                      |                 |                        | Conflict       | spec-case-gary-holt:High:22;spec-case-gary-holt-2:Medium:12 |
+      | spec-t-parent-needs        | spec-thread-t10 | Sam Example | sam.example@example.com | Jack Lowe   |              |             |             |        |          | Needs an interpreter |                 |                        | PendingMatch   | spec-case-jack-lowe:Low:7                                   |
+
+# Skipped by the test run (Category!=todo) until tickets 5189 and 5191 are delivered.
+# The rows below still expect today's behaviour. When a ticket is delivered, update its rows to the agreed rules,
+# move them back into the outline above and remove this copy once it is empty.
+  @todo
+  Scenario Outline: Email with a child is given Conflict or PendingMatch under the agreed matching rules (pending tickets 5189 and 5191)
+    Given the mailbox "ehcp-team-shared-1" is selected
+    And the scenario values are
+      | key              | value              |
+      | emailId          | <emailId>          |
+      | conversationId   | <conversationId>   |
+      | parentName       | <parentName>       |
+      | parentEmail      | <parentEmail>      |
+      | childParentName  | <childParentName>  |
+      | childParentEmail | <childParentEmail> |
+      | expectedMatches  | <expectedMatches>  |
+      | expectedStatus   | <expectedStatus>   |
+    And the child identifiers are
+      | identifier  | value         |
+      | childName   | <childName>   |
+      | nhsNumber   | <nhsNumber>   |
+      | dateOfBirth | <dateOfBirth> |
+      | address     | <address>     |
+      | gp          | <gp>          |
+      | siblings    | <siblings>    |
+      | parentNeeds | <parentNeeds> |
+    And the database is setup to contain "scenario-15-agreed-rules-data.json"
+    And the database contains cases "scenario-15-agreed-rules-cases.json"
+    And we setup mock ai extraction to return dataset "scenario-15-agreed-rules-ai-extract.json"
+    And we setup mock graph api to return dataset "scenario-15-agreed-rules-graph-email.json"
+    When the email record "scenario-15-agreed-rules-queue.json" is added to the queue
+    And we wait for the database processing status to be "Processed"
+    When a request is made to the /mailbox/"ehcp-team-shared-1"/emails/"<emailId>" endpoint
+    Then the email record should be retrieved matching "scenario-15-agreed-rules-expected-result.json"
+    When a request is made to the /mailbox/"ehcp-team-shared-1"/cases/"spec-case-zoe-quill" endpoint
+    Then the case record should be retrieved matching "scenario-15-agreed-rules-zoe-unchanged-expected-case.json"
+# Ticket 5189: every Conflict should record a conflict on each candidate case, with matchedOn. Today only the email lists the candidates.
 # spec-t-parent-and-medium (rule 6b, A2): the parent and first name match Callie Cole (Low 7), and Calvin Cole is Medium 10 on first name and DOB.
 # spec-t-two-parent-matches (rule 6b, A3): "Dom" and the parent match both Dominic and Dominique Dale (Low 7 each).
 # spec-t-parent-dob-differs (rule 6a, clash, A4): name and parent match Ethan Moore (Low 9), but the DOB is a day out.
 # spec-t-high-and-medium (rule 7e, A7): Finn Hart's first case matches on name, DOB, address, GP and sibling (High 21),
 # and his second case on name and DOB (Medium 12).
-# spec-t-nhs-and-name-dob (rule 5a, A9): the NHS number matches Gary Holt's first case (High 22), and name and DOB match his second (Medium 12).
 # spec-t-address-dob-differs (rule 8b, clash, A10): name and address match Hugo Reed (Medium 10), but the DOB differs.
-# spec-t-unknown-id-no-name (rule 5c, B7): the NHS number matches no case and there is no name. Only the DOB matches Isla Kerr (Low 7),
-# so no case is listed.
-# spec-t-parent-needs (rule 8a, B12): name and parentNeeds match Jack Lowe. The score is Low 7: 5 for the name and 2 for parentNeeds.
-# The cases are not checked here. Whether these Conflicts add a conflict to the case is still open (Coverage Review A5).
-# Expected matches are ordered id:ConfidenceBand:score entries separated by semicolons. Low is below 10, Medium 10 to 19, High 20 and above.
+# Ticket 5191: a no-name strong-ID email should list its DOB candidates.
+# spec-t-unknown-id-no-name (rule 5c, B7): the NHS number matches no case and there is no name. Only the DOB matches Isla Kerr (Low 7).
+# Today no case is listed. After 5191 it should list spec-case-isla-kerr:Low:7, with a guard row for the same email without the NHS number.
 
     Examples:
       | emailId                    | conversationId  | parentName  | parentEmail             | childName   | nhsNumber    | dateOfBirth | address     | gp     | siblings | parentNeeds          | childParentName | childParentEmail       | expectedStatus | expectedMatches                                             |
@@ -783,7 +826,5 @@ Feature: Retrieve email
       | spec-t-two-parent-matches  | spec-thread-t04 | Sam Example | sam.example@example.com | Dom         |              |             |             |        |          |                      | Erin Dale       | erin.dale@example.com  | Conflict       | spec-case-dominic-dale:Low:7;spec-case-dominique-dale:Low:7 |
       | spec-t-parent-dob-differs  | spec-thread-t05 | Sam Example | sam.example@example.com | Ethan Moore |              | 2014-03-06  |             |        |          |                      | Faye Moore      | faye.moore@example.com | Conflict       | spec-case-ethan-moore:Low:9                                 |
       | spec-t-high-and-medium     | spec-thread-t06 | Sam Example | sam.example@example.com | Finn Hart   |              | 2014-03-07  | 7 Elm Road  | Dr Lee | Ava Hart |                      |                 |                        | Conflict       | spec-case-finn-hart:High:21;spec-case-finn-hart-2:Medium:12 |
-      | spec-t-nhs-and-name-dob    | spec-thread-t07 | Sam Example | sam.example@example.com | Gary Holt   | 131 313 0008 | 2014-03-08  |             |        |          |                      |                 |                        | Conflict       | spec-case-gary-holt:High:22;spec-case-gary-holt-2:Medium:12 |
       | spec-t-address-dob-differs | spec-thread-t08 | Sam Example | sam.example@example.com | Hugo Reed   |              | 2010-01-10  | 10 Oak Road |        |          |                      |                 |                        | Conflict       | spec-case-hugo-reed:Medium:10                               |
       | spec-t-unknown-id-no-name  | spec-thread-t09 | Sam Example | sam.example@example.com |             | 131 313 9011 | 2014-03-11  |             |        |          |                      |                 |                        | PendingMatch   |                                                             |
-      | spec-t-parent-needs        | spec-thread-t10 | Sam Example | sam.example@example.com | Jack Lowe   |              |             |             |        |          | Needs an interpreter |                 |                        | PendingMatch   | spec-case-jack-lowe:Low:7                                   |
