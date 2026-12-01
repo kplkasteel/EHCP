@@ -1,0 +1,11 @@
+export function recordPath(mailboxId, emailId) {
+    if (!emailId || emailId.length > 512 || /[\\/?#\u0000-\u001f\u007f]/u.test(emailId) || !emailId.trim() || emailId === '.' || emailId === '..') throw new Error('Enter a valid EHCP email ID (Cosmos-safe application key).');
+    return `/api/mailboxes/${encodeURIComponent(mailboxId)}/emails/${encodeURIComponent(emailId)}`;
+}
+export async function getEmail(mailboxId, emailId, signal) {
+    const response = await fetch(recordPath(mailboxId, emailId), { signal, cache: 'no-store', headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error(({ 400: 'Invalid email identifier.', 404: 'No email record found in this mailbox.', 503: 'Document storage is temporarily unavailable.' })[response.status] || `Email lookup failed (HTTP ${response.status}).`);
+    const record = await response.json();
+    if (!record || typeof record.id !== 'string' || typeof record.status !== 'string' || !Array.isArray(record.children)) throw new Error('Unexpected email response from EHCP API.');
+    return record;
+}

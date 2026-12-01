@@ -1,0 +1,23 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "src\\Ehcp.ApiFunctions\\Ehcp.ApiFunctions.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\Ehcp.MockExtraction\\Ehcp.MockExtraction.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\Ehcp.MockGraph\\Ehcp.MockGraph.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\Ehcp.Processing\\Ehcp.Processing.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0" xsi:type="MailApp">
+	<Id>11e26d88-3e4f-4fa2-a18b-51b9a2c39f75</Id>
+	<Version>1.0.0.0</Version>
+	<ProviderName>EHCP</ProviderName>
+	<DefaultLocale>en-GB</DefaultLocale>
+	<DisplayName DefaultValue="EHCP Assistant" />
+	<Description DefaultValue="EHCP email record lookup test pane." />
+	<IconUrl DefaultValue="https://localhost:5173/assets/icon-32.png" />
+	<HighResolutionIconUrl DefaultValue="https://localhost:5173/assets/icon-80.png" />
+	<SupportUrl DefaultValue="https://localhost:5173/" />
+	<Hosts>
+		<Host Name="Mailbox" />
+	</Hosts>
+	<Requirements>
+		<Sets>
+			<Set Name="Mailbox" MinVersion="1.1" />
+		</Sets>
+	</Requirements>
+	<FormSettings>
+		<Form xsi:type="ItemRead">
+			<DesktopSettings>
+				<SourceLocation DefaultValue="https://localhost:5173/taskpane.html" />
+				<RequestedHeight>450</RequestedHeight>
+			</DesktopSettings>
+		</Form>
+	</FormSettings>
+	<Permissions>ReadItem</Permissions>
+	<Rule xsi:type="ItemIs" ItemType="Message" FormType="Read" />
+	<DisableEntityHighlighting>false</DisableEntityHighlighting>
+	<VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+		<Requirements>
+			<bt:Sets DefaultMinVersion="1.3">
+				<bt:Set Name="Mailbox" />
+			</bt:Sets>
+		</Requirements>
+		<Hosts>
+			<Host xsi:type="MailHost">
+				<DesktopFormFactor>
+					<FunctionFile resid="Pane.Url" />
+					<ExtensionPoint xsi:type="MessageReadCommandSurface">
+						<OfficeTab id="TabDefault">
+							<Group id="Ehcp.Group">
+								<Label resid="Group.Label" />
+								<Control xsi:type="Button" id="Ehcp.Open">
+									<Label resid="Button.Label" />
+									<Supertip>
+										<Title resid="Button.Label" />
+										<Description resid="Button.Description" />
+									</Supertip>
+									<Icon>
+										<bt:Image size="16" resid="Icon16" />
+										<bt:Image size="32" resid="Icon32" />
+										<bt:Image size="80" resid="Icon80" />
+									</Icon>
+									<Action xsi:type="ShowTaskpane">
+										<SourceLocation resid="Pane.Url" />
+									</Action>
+								</Control>
+							</Group>
+						</OfficeTab>
+					</ExtensionPoint>
+				</DesktopFormFactor>
+			</Host>
+		</Hosts>
+		<Resources>
+			<bt:Images>
+				<bt:Image id="Icon16" DefaultValue="https://localhost:5173/assets/icon-16.png" />
+				<bt:Image id="Icon32" DefaultValue="https://localhost:5173/assets/icon-32.png" />
+				<bt:Image id="Icon80" DefaultValue="https://localhost:5173/assets/icon-80.png" />
+			</bt:Images>
+			<bt:Urls>
+				<bt:Url id="Pane.Url" DefaultValue="https://localhost:5173/taskpane.html" />
+			</bt:Urls>
+			<bt:ShortStrings>
+				<bt:String id="Group.Label" DefaultValue="EHCP" />
+				<bt:String id="Button.Label" DefaultValue="EHCP Assistant" />
+			</bt:ShortStrings>
+			<bt:LongStrings>
+				<bt:String id="Button.Description" DefaultValue="Open the EHCP Assistant task pane." />
+			</bt:LongStrings>
+		</Resources>
+	</VersionOverrides>
+</OfficeApp>
