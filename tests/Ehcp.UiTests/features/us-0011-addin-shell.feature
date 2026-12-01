@@ -2,13 +2,17 @@
 # Subtasks: 5104 React site, 5105 manifest, 5106 deploy to sandbox, 5107 smoke test,
 #           5173 detect Office integration, 5175 component diagram (review only).
 #
-# Status: test plan only. The add-in is not built yet, so:
+# The app is src/ehcp.assistant (Vite, http://localhost:5173):
+#   index.html     standalone test harness (no office.js)
+#   taskpane.html  Outlook task pane (loads office.js)
+#
+# Status: the app exists but these scenarios have no step code yet, so:
 #   @wip    (on the Feature) the normal run and the pipeline skip every scenario (see grepInvert in playwright.config.ts)
 #   A scenario whose steps have no code yet FAILS if run on purpose (never a false pass).
 # When a scenario is automated and passing, move it to a feature without @wip, or tag the others @wip one by one.
 #
 #   @manual    needs real Outlook Web; part of the 5107 smoke test checklist, never automated here
-#   @automate  to be automated with Playwright once the app exists
+#   @automate  automated with Playwright (standalone page, fake API responses, fake office.js)
 #
 # "TBC" marks an expected result that depends on an open question to the devs or the BA.
 # Unit tests U1 to U5 (Office detection) belong in the React app and are not listed here.
@@ -51,6 +55,7 @@ Feature: Email AI Assistant add-in shell in Outlook Web
     Scenario: M5 Manifest points at the dev sandbox, not localhost
       Given the add-in manifest from the repo
       Then its source location URLs point at the dev sandbox address
+      # Today the manifest points at https://localhost:5173 (local sideload); this changes with 5106
 
   Rule: Deploy to sandbox (5106)
 
@@ -58,7 +63,9 @@ Feature: Email AI Assistant add-in shell in Outlook Web
     Scenario: D1 Hosted app opened directly loads in standalone mode
       When I open the hosted add-in address in a normal browser tab
       Then the title "Email AI Assistant" is shown
-      And the email id box and the "click" button are shown
+      And the mode label "Standalone test harness" is shown
+      And the "Email ID" box and the "Click" button are shown
+      # TBC: the app shows "EHCP Assistant"; Jamie named the product "Email AI Assistant"
 
     @manual
     Scenario: D2 Hosted pane loads inside Outlook Web
@@ -86,19 +93,24 @@ Feature: Email AI Assistant add-in shell in Outlook Web
     Scenario: O2 Pane shows the title Email AI Assistant
       Given the add-in is open on an email
       Then the title "Email AI Assistant" is shown
+      And the mode label "Outlook task pane" is shown
+      # TBC: the app shows "EHCP Assistant"; Jamie named the product "Email AI Assistant"
 
     @manual
     Scenario: O3 Email id shows under the title and matches the selected email
       Given the add-in is open on an email
-      Then the id of the selected email is shown under the title
-      # TBC: which id format is shown, the Outlook id or our API id
+      Then the Outlook REST id of the selected email is shown under "Selected email"
+      And the message "Graph identifier obtained. EHCP application-key mapping is not yet configured." is shown
+      And no email record lookup is made
+      # The Outlook id is not our API email id; the mapping is not built yet
 
     @manual
-    Scenario: O4 Switching email with the pane open updates the email id
+    Scenario: O4 Switching email with the pane open never shows the old email id
       Given the add-in is open on email A
       When I select email B without closing the pane
-      Then the id of email B is shown
-      # TBC: if pinning is not supported, the pane closes or reloads cleanly instead
+      Then the pane shows the id of email B, or Outlook closes the pane
+      And the id of email A is never shown for email B
+      # Pinning is not in the manifest yet, so Outlook may close the pane; TBC whether pinning is in scope
 
     @manual
     Scenario: O5 Close and reopen on the same email loads again
@@ -117,9 +129,8 @@ Feature: Email AI Assistant add-in shell in Outlook Web
     Scenario: O7 No email selected shows a clear controlled message
       Given the add-in is open on an email
       When the open email is deleted or moved so nothing is selected
-      Then a clear message is shown
+      Then the message "No email selected. Open an email to continue." is shown
       And no error or blank pane is shown
-      # TBC: exact wording of the message
 
     @manual
     Scenario: O8 Layout has room for the case view and possible-match list
@@ -136,51 +147,64 @@ Feature: Email AI Assistant add-in shell in Outlook Web
   Rule: Standalone mode (5173, technical AC1 and AC2)
 
     @automate
-    Scenario: S1 Outside Outlook the email id box and click button show
+    Scenario: S1 Outside Outlook the email id box and Click button show
       When I open the app in a browser without Office
-      Then the email id box and the "click" button are shown
+      Then the mode label "Standalone test harness" is shown
+      And the "Email ID" box and the "Click" button are shown
+      And the mailbox in use is shown
 
     @automate
-    Scenario: S2 A valid email id is accepted on click
+    Scenario: S2 A valid email id is looked up on Click
       Given the app is open in standalone mode
-      When I enter a valid email id
-      And I press the "click" button
-      Then the email id is accepted and shown with mock data
+      And the API returns an email record for "spec-email-002"
+      When I enter "spec-email-002" in the "Email ID" box
+      And I press the "Click" button
+      Then the email record is shown with its status, id, conversation, direction and received date
 
     @automate
-    Scenario: S3 Pressing Enter in the email id box
+    Scenario: S3 Pressing Enter in the email id box does the same as Click
       Given the app is open in standalone mode
-      When I enter a valid email id
+      And the API returns an email record for "spec-email-002"
+      When I enter "spec-email-002" in the "Email ID" box
       And I press Enter
-      Then the email id is accepted and shown with mock data
-      # TBC: whether Enter should work the same as the click button
+      Then the email record is shown with its status, id, conversation, direction and received date
 
     @automate
     Scenario: S4 Standalone box never shows when running in Outlook
-      Given the app is loaded with a fake Office that reports an Outlook host and a selected email
-      Then the email id box and the "click" button are not shown
-      And the id of the selected email is shown under the title
+      Given the task pane page is loaded with a fake Office that reports an Outlook host and a selected email
+      Then the mode label "Outlook task pane" is shown
+      And the "Email ID" box and the "Click" button are not shown
+      And the REST id of the selected email is shown under "Selected email"
 
   Rule: Negative and edge cases
 
     @automate
-    Scenario Outline: <id> Bad input in the email id box is handled safely
+    Scenario: N1 Click is disabled while the email id box is empty or only spaces
       Given the app is open in standalone mode
-      When I enter <input> in the email id box
-      And I press the "click" button
+      When I leave the "Email ID" box empty
+      Then the "Click" button is disabled
+      When I enter only spaces in the "Email ID" box
+      Then the "Click" button is disabled
+
+    @automate
+    Scenario Outline: <id> Unusual input in the email id box is handled safely
+      Given the app is open in standalone mode
+      When I enter <input> in the "Email ID" box
+      And I press the "Click" button
       Then <expected>
 
       Examples:
-        | id | input                                         | expected                                             |
-        | N1 | nothing, then spaces only                     | a validation message is shown and nothing is sent    |
-        | N2 | a 300-character id containing / + = ?         | the id is accepted without being cut off or changed  |
-        | N3 | <script>alert(1)</script>                     | it is shown as plain text and no script runs         |
+        | id  | input                             | expected                                                                                              |
+        | N2a | an id containing + and =          | the lookup is sent with the id URL-encoded                                                            |
+        | N2b | an id containing / or ? or \ or # | the message "Enter a valid EHCP email ID (Cosmos-safe application key)." is shown and nothing is sent |
+        | N2c | a 513-character id                | the message "Enter a valid EHCP email ID (Cosmos-safe application key)." is shown and nothing is sent |
+        | N3  | <script>alert(1)</script>         | it is shown as plain text and no script runs                                                          |
 
     @automate
-    Scenario: N4 office.js fails to load
+    Scenario: N4 office.js fails to load on the task pane page
       Given the office.js address is blocked
-      When I open the app
-      Then the app falls back to standalone mode or shows a clear error
+      When I open the task pane page
+      Then the mode label "Standalone test harness" is shown
       And the page is never blank
 
     @manual
@@ -195,13 +219,13 @@ Feature: Email AI Assistant add-in shell in Outlook Web
       Given a meeting invite is selected in Outlook Web
       When I open the add-in if its button is shown
       Then nothing crashes
-      # TBC: whether the add-in should show for meeting invites and calendar items
+      # TBC: whether the add-in should show for meeting invites (the manifest rule is read-mode messages)
 
     @manual
     Scenario: N7 Compose and reply mode
       Given I start a new email or a reply in Outlook Web
       Then the add-in button is not shown
-      # TBC: confirm compose mode is out of scope
+      # The manifest only activates in read mode (FormType Read)
 
     @manual
     Scenario: N8 Remove and reinstall the add-in
@@ -223,3 +247,26 @@ Feature: Email AI Assistant add-in shell in Outlook Web
       When the automated scenarios are run in Chrome and in Edge
       Then the results are the same in both
       # TBC: which browsers are in scope
+
+    @automate
+    Scenario Outline: <id> API problem shows a clear message
+      Given the app is open in standalone mode
+      And the API answers the email lookup with <response>
+      When I enter "spec-email-002" in the "Email ID" box
+      And I press the "Click" button
+      Then the message "<message>" is shown
+      And no email record is shown
+
+      Examples:
+        | id   | response                          | message                                      |
+        | N11a | 404 not found                     | No email record found in this mailbox.       |
+        | N11b | 400 bad request                   | Invalid email identifier.                    |
+        | N11c | 503 unavailable                   | Document storage is temporarily unavailable. |
+        | N11d | 500 server error                  | Email lookup failed (HTTP 500).              |
+        | N11e | 200 with an unexpected body shape | Unexpected email response from EHCP API.     |
+
+    @automate
+    Scenario: N12 Office never becomes ready
+      Given the task pane page is loaded with a fake Office that never becomes ready
+      When 10 seconds pass
+      Then the message "Office initialization timed out. Reopen the pane." is shown

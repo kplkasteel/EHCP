@@ -41,7 +41,7 @@ Run these from this folder:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `UI_BASE_URL` | `https://localhost:3000` | Address of the add-in web app |
+| `UI_BASE_URL` | `http://localhost:5173` | Address of the add-in web app (the Vite dev server of `src/ehcp.assistant`; `/` is standalone, `/taskpane.html` is the Outlook page) |
 | `CI` | not set | Set by the pipeline. Turns on retries, the JUnit report (`test-results/junit.xml`) and stops `.only` |
 
 ## Tags
@@ -68,7 +68,7 @@ mocks/     fake API responses and a fake office.js (added when needed)
 
 ## Current status
 
-- **US-0011 (5103):** 31 planned scenarios (20 manual, 11 to automate), all `@wip`. The add-in isn't built yet.
+- **US-0011 (5103):** 39 planned tests (20 manual, 19 to automate), all `@wip`. They've been updated to match the first version of the app (`src/ehcp.assistant`). The step code isn't written yet.
 - **Not yet hooked into the pipeline.** The plan is to add a `rake ui` task and a separate pipeline template that publishes the JUnit results. This will be agreed with the devs first.
 
 ## Moving this folder to its own repo
