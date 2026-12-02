@@ -7,7 +7,7 @@ Azure Functions (isolated worker) solution for EHCP email processing and case lo
 1. Install the .NET 10 SDK, Azure Functions Core Tools v4, and the Azure Cosmos DB emulator for NoSQL. Start the emulator and trust its local TLS certificate.
 2. Use the emulator key from its local Data Explorer; no key is committed.
 
-With Ruby and Rake installed, `rake up` sets the local variables, builds, and starts the API (`5100`), the Processing host and the mock Graph (`7101`) and mock extraction (`7102`) hosts in the foreground; Ctrl+C stops them. In another terminal, `rake specs` runs the Reqnroll specs in `tests/Ehcp.Specs` against them. `rake go` runs unit tests, starts the services, runs the specs and stops the services. `rake -T` lists the individual steps.
+With Ruby and Rake installed, `rake up` sets the local variables, builds, starts Azurite if its ports are free, and starts the API (`5100`), Processing (`7071`), mock Graph (`7101`) and mock extraction (`7102`) hosts from their compiled `bin\Debug\net10.0` directories. All hosts explicitly use `--dotnet-isolated --no-build`; readiness checks verify the runtime and registered functions. Start the trusted Cosmos emulator first. Ctrl+C stops the hosts and any Azurite instance started by Rake; an existing Azurite instance is left running. In another terminal, `rake specs` runs the Reqnroll specs in `tests/Ehcp.Specs` against them. `rake go` runs unit tests, starts the services, runs the specs and stops the services. `rake -T` lists the individual steps.
 
 To run the API alone:
 
@@ -81,6 +81,8 @@ dotnet test tests/Ehcp.IntegrationTests
 Unit tests cover identifier and child-state validation, TTL selection, and ETag validation. Emulator tests create a uniquely named temporary database, check round-trip serialization, partition isolation, item TTL and stale ETags, then delete only that database. They report skipped if the emulator key is absent. The Reqnroll specs cover the read endpoints and the processing flow.
 
 The included GitHub Actions workflow runs build and unit tests on push and pull request.
+
+The [EHCP Assistant](src/ehcp.assistant/README.md) keeps a simple results list. Its opt-in local development action can submit synthetic spec emails through the normal queue/processing/matching flow. It mocks only Graph and extraction inputs, not matching outcomes, and can create or update cases in the local sandbox.
 
 ## Boundaries
 

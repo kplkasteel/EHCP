@@ -1,16 +1,26 @@
 # Test tasks: unit, Specs, Azurite, local services, remote Specs
 
-# Any HTTP response counts as ready, so unknown routes (404) on the mocks still pass.
-def http_responding?(url)
-  Net::HTTP.get_response(URI(url))
-  true
-rescue SystemCallError, IOError
+# Bypass proxy settings for local hosts and require an initialized Functions runtime.
+def function_host_ready?(url, functions)
+  uri = URI(url)
+  host = uri.host == 'localhost' ? '127.0.0.1' : uri.host
+  http = Net::HTTP.new(host, uri.port, nil)
+  http.open_timeout = 2
+  http.read_timeout = 2
+  response = http.get('/admin/host/status')
+  return false unless response.is_a?(Net::HTTPSuccess) && JSON.parse(response.body)['state'] == 'Running'
+
+  functions.all? do |name|
+    status = http.get("/admin/functions/#{name}/status")
+    status.is_a?(Net::HTTPSuccess) && Array(JSON.parse(status.body)['errors']).empty?
+  end
+rescue SystemCallError, IOError, Timeout::Error, JSON::ParserError
   false
 end
 
-def wait_for_http(pid, name, url, timeout: 60)
+def wait_for_function_host(pid, name, url, functions, timeout: 90)
   deadline = Time.now + timeout
-  until http_responding?(url)
+  until function_host_ready?(url, functions)
     abort "#{name} process exited before becoming ready." if Process.waitpid(pid, Process::WNOHANG)
     abort "#{name} not ready after #{timeout}s." if Time.now > deadline
     sleep 1
@@ -51,32 +61,36 @@ def start_azurite(timeout: 60)
   end
   pid
 end
-# The Processing function host (queue trigger) has no HTTP endpoint to poll for readiness, so just
-# confirm it didn't crash immediately (missing func CLI, bad project, etc.) and give it a moment to
-# start its worker process; Specs' own "wait for processing status" step already tolerates the rest.
-def wait_for_processing(pid, grace: 6)
-  deadline = Time.now + grace
-  until Time.now > deadline
-    abort 'Processing function host exited before becoming ready.' if Process.waitpid(pid, Process::WNOHANG)
-    sleep 1
+def function_command(directory, port)
+  root = File.expand_path(File.join(directory, 'bin', 'Debug', 'net10.0'))
+  root = root.tr('/', '\\') if Gem.win_platform?
+  %w[host.json worker.config.json functions.metadata].each do |file|
+    abort "Missing #{file} in #{root}. Run rake build first." unless File.file?(File.join(root, file))
   end
+  ['func', 'start', '--dotnet-isolated', '--no-build', '--script-root', root, '--port', port.to_s]
 end
 
 # Starts the API, Processing host and both mock services. Returns { name => pid }.
-def start_services
-  {
-    'API' => Process.spawn('func', 'start', '--dotnet-isolated', '--port', URI(BASE_URL).port.to_s, chdir: API_DIR),
-    'Processing' => Process.spawn('func', 'start', chdir: PROCESSING_DIR),
-    'MockGraph' => Process.spawn('func', 'start', '--dotnet-isolated', '--port', MOCK_GRAPH_PORT.to_s, chdir: MOCK_GRAPH_DIR),
-    'MockExtraction' => Process.spawn('func', 'start', '--dotnet-isolated', '--port', MOCK_EXTRACTION_PORT.to_s, chdir: MOCK_EXTRACTION_DIR)
+def start_services(pids = {})
+  hosts = {
+    'API' => [API_DIR, URI(BASE_URL).port],
+    'Processing' => [PROCESSING_DIR, 7071],
+    'MockGraph' => [MOCK_GRAPH_DIR, MOCK_GRAPH_PORT],
+    'MockExtraction' => [MOCK_EXTRACTION_DIR, MOCK_EXTRACTION_PORT]
   }
+  commands = hosts.transform_values { |directory, port| function_command(directory, port) }
+  hosts.each_value do |_, port|
+    abort "Port #{port} is already in use. Stop the existing host before running rake up." if port_open?(port)
+  end
+  commands.each { |name, command| pids[name] = Process.spawn(*command, chdir: command[command.index('--script-root') + 1]) }
+  pids
 end
 
 def wait_for_services(pids)
-  wait_for_http(pids['API'], 'API', "#{BASE_URL}/")
-  wait_for_http(pids['MockGraph'], 'MockGraph', MOCK_GRAPH_URL)
-  wait_for_http(pids['MockExtraction'], 'MockExtraction', MOCK_EXTRACTION_URL)
-  wait_for_processing(pids['Processing'])
+  wait_for_function_host(pids['API'], 'API', BASE_URL, %w[GetEmail GetCase])
+  wait_for_function_host(pids['MockGraph'], 'MockGraph', MOCK_GRAPH_URL, %w[SeedGraphMessage GetGraphMessage])
+  wait_for_function_host(pids['MockExtraction'], 'MockExtraction', MOCK_EXTRACTION_URL, %w[SeedExtraction Extract])
+  wait_for_function_host(pids['Processing'], 'Processing', 'http://localhost:7071', %w[ProcessEmail])
 end
 
 def stop_services(pids)
@@ -101,19 +115,24 @@ end
 
 desc 'Run the API (Azure Functions, port 5100) in the foreground'
 task run: :build do
-  Dir.chdir(API_DIR) { sh 'func', 'start', '--dotnet-isolated', '--port', URI(BASE_URL).port.to_s }
+  command = function_command(API_DIR, URI(BASE_URL).port)
+  Dir.chdir(command[command.index('--script-root') + 1]) { sh(*command) }
 end
 
 desc 'Run the Processing function host in the foreground'
 task processing: :build do
   configure_environment
-  Dir.chdir(PROCESSING_DIR) { sh 'func', 'start' }
+  command = function_command(PROCESSING_DIR, 7071)
+  Dir.chdir(command[command.index('--script-root') + 1]) { sh(*command) }
 end
 
-desc 'Start API, Processing host, MockGraph and MockExtraction in the foreground; Ctrl+C stops them'
+desc 'Start Azurite, API, Processing host, MockGraph and MockExtraction; Ctrl+C stops owned services'
 task up: :build do
-  pids = start_services
+  pids = {}
+  azurite = nil
   begin
+    azurite = start_azurite
+    start_services(pids)
     wait_for_services(pids)
     puts "Services ready: API #{BASE_URL}, MockGraph #{MOCK_GRAPH_URL}, MockExtraction #{MOCK_EXTRACTION_URL}. Ctrl+C to stop."
     watch_services(pids)
@@ -121,6 +140,7 @@ task up: :build do
     nil
   ensure
     stop_services(pids)
+    stop_process(azurite) if azurite
   end
 end
 

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -14,8 +15,7 @@ public sealed class MockGraphFunctions
         Converters = { new JsonStringEnumConverter(allowIntegerValues: false) }
     };
 
-    private static string? seededId;
-    private static string? seededMessageJson;
+    private static readonly ConcurrentDictionary<string, string> Messages = new(StringComparer.Ordinal);
 
     [Function("SeedGraphMessage")]
     public async Task<HttpResponseData> SeedAsync(
@@ -24,8 +24,7 @@ public sealed class MockGraphFunctions
         string body = await new StreamReader(req.Body).ReadToEndAsync();
         string? id = JsonNode.Parse(body)?["id"]?.GetValue<string>();
         if (id is null) return req.CreateResponse(HttpStatusCode.BadRequest);
-        seededId = id;
-        seededMessageJson = body;
+        Messages[id] = body;
         return req.CreateResponse(HttpStatusCode.NoContent);
     }
 
@@ -34,11 +33,11 @@ public sealed class MockGraphFunctions
         [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "v1.0/users/{user}/messages/{id}")] HttpRequestData req,
         string user, string id)
     {
-        if (seededId is null || seededMessageJson is null || seededId != id)
+        if (!Messages.TryGetValue(id, out string? messageJson))
             return req.CreateResponse(HttpStatusCode.NotFound);
         HttpResponseData response = req.CreateResponse(HttpStatusCode.OK);
         response.Headers.Add("Content-Type", "application/json");
-        await response.WriteStringAsync(seededMessageJson);
+        await response.WriteStringAsync(messageJson);
         return response;
     }
 }

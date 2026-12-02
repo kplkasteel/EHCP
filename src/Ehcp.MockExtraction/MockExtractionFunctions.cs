@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -17,7 +18,7 @@ public sealed class MockExtractionFunctions
         Converters = { new JsonStringEnumConverter(allowIntegerValues: false) }
     };
 
-    private static ExtractionSeed? seed;
+    private static readonly ConcurrentDictionary<(string MailboxId, string EmailId), ExtractionSeed> Seeds = new();
 
     [Function("SeedExtraction")]
     public async Task<HttpResponseData> SeedAsync(
@@ -25,7 +26,7 @@ public sealed class MockExtractionFunctions
     {
         ExtractionSeed? value = await ReadAsync<ExtractionSeed>(req);
         if (value is null) return req.CreateResponse(HttpStatusCode.BadRequest);
-        seed = value;
+        Seeds[(value.MailboxId, value.EmailId)] = value;
         return req.CreateResponse(HttpStatusCode.NoContent);
     }
 
@@ -35,8 +36,7 @@ public sealed class MockExtractionFunctions
     {
         ExtractionRequest? request = await ReadAsync<ExtractionRequest>(req);
         if (request is null) return req.CreateResponse(HttpStatusCode.BadRequest);
-        ExtractionSeed? current = seed;
-        if (current is null || current.MailboxId != request.MailboxId || current.EmailId != request.Email.Id)
+        if (!Seeds.TryGetValue((request.MailboxId, request.Email.Id), out ExtractionSeed? current))
             return req.CreateResponse(HttpStatusCode.NotFound);
         return await JsonAsync(req, current.Result);
     }

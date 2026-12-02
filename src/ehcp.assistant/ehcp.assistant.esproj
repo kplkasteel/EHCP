@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.6887863">
+﻿<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.6887863">
   <!--<PropertyGroup>
     <StartupCommand>npm run dev</StartupCommand>
     <JavaScriptTestRoot>src\</JavaScriptTestRoot>
@@ -9,10 +9,10 @@
     <BuildOutputFolder>$(MSBuildProjectDirectory)\dist</BuildOutputFolder>
   </PropertyGroup>-->
 
-	<PropertyGroup>
-		<StartupCommand>npm run dev</StartupCommand>
-		<ShouldRunBuildScript>true</ShouldRunBuildScript>
-		<BuildCommand>npm run build</BuildCommand>
-		<BuildOutputFolder>$(MSBuildProjectDirectory)\dist</BuildOutputFolder>
-	</PropertyGroup>
+    <PropertyGroup>
+        <StartupCommand>npm run dev</StartupCommand>
+        <ShouldRunBuildScript>true</ShouldRunBuildScript>
+        <BuildCommand>npm run build</BuildCommand>
+        <BuildOutputFolder>$(MSBuildProjectDirectory)\dist</BuildOutputFolder>
+    </PropertyGroup>
 </Project>
