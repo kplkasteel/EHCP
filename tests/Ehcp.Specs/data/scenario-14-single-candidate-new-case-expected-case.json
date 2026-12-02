@@ -1,0 +1,21 @@
+{
+  "id": "{{expectedCaseId}}",
+  "entityId": "{{expectedCaseId}}",
+  "name": {{childName:json}},
+  "nhsNumber": {{nhsNumber:json}},
+  "dateOfBirth": {{dateOfBirth:json}},
+  "relationships": [],
+  "attributes": {{expectedAttributes}},
+  "communications": [
+    {
+      "emailId": "{{emailId}}",
+      "direction": "inbound",
+      "receivedDateTime": "2026-11-01T09:00:00+00:00",
+      "subject": "{{subject}}",
+      "summary": null,
+      "keyFacts": null,
+      "draftReply": null
+    }
+  ],
+  "conflicts": []
+}

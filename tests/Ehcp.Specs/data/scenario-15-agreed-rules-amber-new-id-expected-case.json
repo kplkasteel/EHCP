@@ -1,0 +1,27 @@
+{
+  "id": "spec-case-amber-lane",
+  "entityId": "spec-case-amber-lane",
+  "name": "Amber Lane",
+  "nhsNumber": "131 313 0001",
+  "dateOfBirth": "2014-03-01",
+  "relationships": [],
+  "attributes": [
+    {
+      "type": "dfeId",
+      "value": "D-81001",
+      "sourceEmailId": "{{emailId}}"
+    }
+  ],
+  "communications": [
+    {
+      "emailId": "{{emailId}}",
+      "direction": "inbound",
+      "receivedDateTime": "2026-11-01T09:00:00+00:00",
+      "subject": "{{subject}}",
+      "summary": null,
+      "keyFacts": null,
+      "draftReply": null
+    }
+  ],
+  "conflicts": []
+}

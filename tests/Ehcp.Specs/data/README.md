@@ -33,6 +33,9 @@ Values in the AI column come from the feature file's Examples table, not from th
 | 11 Changed information (US-0007) | Email with a child matching an existing case without conflicts folds and keeps both the old and the changed information | 18 | Freya Nolan, Hugo Marsh, Lena Frost | `scenario-11-changed-information-*` (email, queue and AI files shared with identifier fold) |
 | 12 Multiple children (US-0010) | Email with three children keeps each child's outcome separate | 1 | Ella Frame, Ben Carver, Tara Quinn, Max Doyle | `scenario-12-multi-child-*` |
 | 13 Earlier pending emails (US-0009) | Earlier pending emails matching a newly created case fold into it | 16 | Owen Price, Rosa Hart | `scenario-13-pending-fold-*` |
+| 14 One possible case | Email with a child that has one possible case is created or folded by the matching rules | 2 | Harry Stone, Ruth Ellis | `scenario-14-single-candidate-*` |
+| 15 Agreed matching rules | Email with a child is folded or given a new case under the agreed matching rules | 2 | Amber Lane, Bella Ford, Zoe Quill | `scenario-15-agreed-rules-*` |
+| 15 Agreed matching rules | Email with a child is given Conflict or PendingMatch under the agreed matching rules | 8 | Cole, Dale, Moore, Hart, Holt, Reed, Kerr and Lowe families, Zoe Quill | `scenario-15-agreed-rules-*` |
 
 `scenario-6-no-dob-match-possible-matches-*` exists here but no scenario in `GetEmail.feature` uses it. Treat it as unused until it is either wired in or removed.
 
@@ -110,6 +113,33 @@ Scenarios 5 and 6 seed the same two cases. Scenarios 7, 8 and 9 each seed their 
 |---|---|---|---|---|---|---|---|
 | `spec-case-owen-price` | Owen Price | 2012-10-10 | 999 222 2224 | D-95002 | none | Gwen Price, gwen.price@example.com | must never change |
 | `spec-case-rosa-hart` | Rosa Hart | 2014-01-09 | 999 222 3335 | D-95003 | address 5 Mill Lane; GP Dr Pike | Dawn Hart, dawn.hart@example.com | same first name as the created case, must never change |
+
+### Scenario 14 cases
+
+| Case | Name | DOB | NHS | IDs | Other | Parent | Role |
+|---|---|---|---|---|---|---|---|
+| `spec-case-harry-stone` | Harry Stone | 2015-04-18 | 121 212 3434 | Mosaic M-71001, no DfE | address 4 Park Lane; GP Dr Moss; sibling Lily Stone | Kate Stone, kate.stone@example.com | the only possible case in every example |
+| `spec-case-ruth-ellis` | Ruth Ellis | 2012-02-02 | 121 212 5656 | DfE D-71002, Mosaic M-71002 | none | Paul Ellis, paul.ellis@example.com | must never change |
+
+### Scenario 15 cases
+
+| Case | Name | DOB | NHS | IDs | Other | Parent | Role |
+|---|---|---|---|---|---|---|---|
+| `spec-case-zoe-quill` | Zoe Quill | 2009-09-09 | 131 313 0099 | DfE D-81099 | none | Yan Quill, yan.quill@example.com | must never change |
+| `spec-case-amber-lane` | Amber Lane | 2014-03-01 | 131 313 0001 | no DfE | none | none | A1 fold target |
+| `spec-case-bella-ford` | Bella Ford | 2014-03-02 | 131 313 0002 | none | none | none | A8, must not change |
+| `spec-case-callie-cole` | Callie Cole | none | 131 313 0031 | none | none | Dana Cole, dana.cole@example.com | A2 parent match |
+| `spec-case-calvin-cole` | Calvin Cole | 2014-03-03 | 131 313 0032 | none | none | none | A2 Medium |
+| `spec-case-dominic-dale` | Dominic Dale | 2014-03-04 | 131 313 0041 | none | none | Erin Dale, erin.dale@example.com | A3 |
+| `spec-case-dominique-dale` | Dominique Dale | 2012-01-04 | 131 313 0042 | none | none | Erin Dale, erin.dale@example.com | A3 |
+| `spec-case-ethan-moore` | Ethan Moore | 2014-03-05 | 131 313 0005 | none | none | Faye Moore, faye.moore@example.com | A4 |
+| `spec-case-finn-hart` | Finn Hart | 2014-03-07 | 131 313 0071 | none | address 7 Elm Road; GP Dr Lee; sibling Ava Hart | none | A7 High |
+| `spec-case-finn-hart-2` | Finn Hart | 2014-03-07 | 131 313 0072 | none | none | none | A7 Medium |
+| `spec-case-gary-holt` | Gary Holt | 2014-03-08 | 131 313 0008 | none | none | none | A9 NHS match |
+| `spec-case-gary-holt-2` | Gary Holt | 2014-03-08 | none | none | none | none | A9 name and DOB match |
+| `spec-case-hugo-reed` | Hugo Reed | 2014-03-10 | 131 313 0010 | none | address 10 Oak Road | none | A10 |
+| `spec-case-isla-kerr` | Isla Kerr | 2014-03-11 | none | none | none | none | B7 DOB match |
+| `spec-case-jack-lowe` | Jack Lowe | 2014-03-12 | 131 313 0012 | none | parentNeeds Needs an interpreter | none | B12 |
 
 ## Retrieval, discard and single child
 
@@ -330,6 +360,32 @@ The seeded cases must never change. Open item: conflicts between an earlier emai
 
 The step `the earlier emails should be retrieved matching "<file>"` compares every email in the file, and waits up to 10 seconds because earlier emails may be updated after the new email is Processed.
 
+## Scenario 14: one possible case
+
+Each example has Harry Stone as its only possible case. The case in `checkCaseId` must match `scenario-14-single-candidate-<expectedCase>-expected-case.json`, and Ruth Ellis must not change. `created` stands for the ID of a case the email creates.
+
+| Example | AI-extracted child | Result | Case change | Rule path |
+|---|---|---|---|---|
+| `spec-r-new-id-low-name` | Name Harry; DfE D-71009 (a type Harry's case does not hold) | Folded to a new case (Harry Low 3), no possible matches | new case created; Harry's case does not change | 4, 5, 5c |
+| `spec-r-single-high` | Name Harry Stone; DOB; address; GP; sibling; school Park Primary (High 21) | Folded to `spec-case-harry-stone` | email and school added | 4, 6c, 8b |
+
+## Scenario 15: agreed matching rules
+
+These examples cover the Coverage Review items Jamie answered on 27 November 2026 (A1 to A4, A7 to A10, B7, B12). Each example has its own small family of cases, and Zoe Quill must not change in any example. In the first outline, the case in `checkCaseId` must match `scenario-15-agreed-rules-<expectedCase>-expected-case.json`. The second outline checks the email only, because whether a Conflict adds a conflict to the case is still open (A5).
+
+| Example | Review | AI-extracted child | Result | Case change | Rule path |
+|---|---|---|---|---|---|
+| `spec-t-new-id-name-dob` | A1 | Amber Lane; DOB; DfE D-81001 (a type Amber's case does not hold) | Folded to `spec-case-amber-lane` | email and DfE ID added | 4, 5, 5b |
+| `spec-t-diff-nhs-name-only` | A8 | Bella Ford; NHS 131 313 9002 (Bella's case has 131 313 0002); no DOB | Folded to a new case, no possible matches (Bella Low 5) | new case created; Bella's case does not change | 4, 5c (through 6c and 8) |
+| `spec-t-parent-and-medium` | A2 | "Cal"; DOB; parent Dana Cole | Conflict: Calvin Medium 10, Callie Low 7 | not checked | 4, 6, 6b |
+| `spec-t-two-parent-matches` | A3 | "Dom"; parent Erin Dale | Conflict: Dominic Low 7, Dominique Low 7 | not checked | 4, 6, 6b |
+| `spec-t-parent-dob-differs` | A4 | Ethan Moore; DOB a day out; parent Faye Moore | Conflict: Ethan Low 9 | not checked | 4, 6, 6a (clash) |
+| `spec-t-high-and-medium` | A7 | Finn Hart; DOB; address; GP; sibling | Conflict: Finn High 21, second Finn Medium 12 | not checked | 4, 6c, 7, 7e |
+| `spec-t-nhs-and-name-dob` | A9 | Gary Holt; DOB; NHS 131 313 0008 | Conflict: Gary High 22, second Gary Medium 12 | not checked | 4, 5, 5a |
+| `spec-t-address-dob-differs` | A10 | Hugo Reed; DOB 2010-01-10 (case 2014-03-10); address | Conflict: Hugo Medium 10 | not checked | 4, 6c, 8b (clash) |
+| `spec-t-unknown-id-no-name` | B7 | no name; NHS 131 313 9011; DOB | PendingMatch, no possible matches (Isla Low 7) | not checked | 4, 5c (through 6c and 8) |
+| `spec-t-parent-needs` | B12 | Jack Lowe; parentNeeds "Needs an interpreter" | PendingMatch: Jack Low 7 (name 5, parentNeeds 2) | not checked | 4, 6c, 8a |
+
 ## Token reference
 
 The `case-creation-*` files are templates. The other fixtures are plain JSON except where noted. Values come from the scenario's `the scenario values are` and `the child identifiers are` tables.
@@ -361,6 +417,7 @@ The Examples' `expectedMatches` scores were set by hand, not calculated by the p
 - Date of birth: 7.
 - Each strong identifier: 10 (NHS, Synergy, DfE, Mosaic).
 - The child's extracted parent: name 2, email 2.
+- Attributes: address 5, GP 2, siblings 2, parentNeeds 2.
 
 Resulting bands: Low below 10, Medium 10 to 19, High 20 and above.
 
