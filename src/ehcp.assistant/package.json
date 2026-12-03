@@ -13,7 +13,6 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@azure/storage-queue": "^12.28.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.4.0",

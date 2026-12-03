@@ -82,7 +82,7 @@ Unit tests cover identifier and child-state validation, TTL selection, and ETag 
 
 The included GitHub Actions workflow runs build and unit tests on push and pull request.
 
-The [EHCP Assistant](src/ehcp.assistant/README.md) keeps a simple results list. Its opt-in local development action can submit synthetic spec emails through the normal queue/processing/matching flow. It mocks only Graph and extraction inputs, not matching outcomes, and can create or update cases in the local sandbox.
+The [EHCP Assistant](src/ehcp.assistant/README.md) displays stored email results in a simple read-only list. It does not enqueue emails or trigger processing.
 
 ## Boundaries
 

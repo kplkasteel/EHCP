@@ -20,27 +20,3 @@ export async function getEmail(mailboxId, emailId, signal) {
     if (!record || typeof record.id !== 'string' || typeof record.status !== 'string' || !Array.isArray(record.children)) throw new Error('Unexpected email response from EHCP API.');
     return record;
 }
-
-export async function waitForEmail(mailboxId, emailId, signal, timeoutMs = 60000, pollIntervalMs = 1000) {
-    const timeout = new AbortController();
-    const timer = setTimeout(() => timeout.abort(new Error(`Timed out waiting for ${emailId}. The queued email may still be processing. Use the email ID lookup to check it; do not resubmit it.`)), timeoutMs);
-    const polling = signal ? AbortSignal.any([signal, timeout.signal]) : timeout.signal;
-    try {
-        while (true) {
-            polling.throwIfAborted();
-            try {
-                const record = await getEmail(mailboxId, emailId, polling);
-                if (['Processed', 'Discarded', 'Failed'].includes(record.status)) return record;
-                if (!['Unprocessed', 'Processing'].includes(record.status)) throw new Error('Unexpected email processing status from EHCP API.');
-            } catch (error) {
-                if (!(error instanceof ApiError) || error.status !== 404) throw error;
-            }
-            await new Promise((resolve, reject) => {
-                const aborted = () => { clearTimeout(pause); reject(polling.reason); };
-                const pause = setTimeout(() => { polling.removeEventListener('abort', aborted); resolve(undefined); }, pollIntervalMs);
-                polling.addEventListener('abort', aborted, { once: true });
-                if (polling.aborted) { polling.removeEventListener('abort', aborted); aborted(); }
-            });
-        }
-    } finally { clearTimeout(timer); }
-}
