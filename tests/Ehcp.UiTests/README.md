@@ -28,7 +28,7 @@ Run these from this folder:
 | Command | What it does |
 |---|---|
 | `npm ci` | Install the packages from the lock file |
-| `npm test` | Run the ready scenarios. `@wip` scenarios are skipped |
+| `npm test` | Run the ready scenarios. `@wip` and `@manual` scenarios are skipped |
 | `npm run test:ui` | Open Playwright's visual runner, for writing and debugging |
 | `npm run test:wip` | Run the automated `@wip` scenarios on purpose. They fail until their steps exist |
 | `npm run list` | List the scenarios a normal run would pick up |
@@ -41,7 +41,9 @@ Run these from this folder:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `UI_BASE_URL` | `http://localhost:5173` | Address of the add-in web app (the Vite dev server of `src/ehcp.assistant`; `/` is standalone, `/taskpane.html` is the Outlook page) |
+| `UI_BASE_URL` | the value of `UI_HOSTED_URL` | Address of the add-in web app the tests open (`/` is standalone, `/taskpane.html` is the Outlook page). Use `http://localhost:5173` for the Vite dev server of `src/ehcp.assistant` |
+| `UI_HOSTED_URL` | `https://proud-mud-0cbdc6903.3.azurestaticapps.net` | The hosted copy (Azure Static Web App). The "hosted" scenarios (US-0011 D1, D4) always use it |
+| `UI_MAILBOX_ID` | `ehcp-team-shared-1` | The mailbox the app was built with (`VITE_MAILBOX_ID`) |
 | `CI` | not set | Set by the pipeline. Turns on retries, the JUnit report (`test-results/junit.xml`) and stops `.only` |
 
 ## Tags
@@ -49,7 +51,7 @@ Run these from this folder:
 | Tag | Meaning |
 |---|---|
 | `@wip` | Not ready yet. Skipped by a normal run and by the pipeline |
-| `@manual` | Needs real Outlook Web, so it's checked by hand. These make up the smoke test checklist and are never automated |
+| `@manual` | Needs real Outlook Web, so it's checked by hand. These make up the smoke test checklist, are never automated and are skipped by a normal run |
 | `@automate` | Planned as an automated test. Edge runs only these; Chrome runs everything |
 | `@e2e` | Automated, but needs the real API and seeded data (`rake up`), not fake responses |
 | `@US-0011` etc. | The user story the scenarios cover |
@@ -63,13 +65,17 @@ Don't put `@fixme` or `@skip` on a Feature line, or on every scenario in a file:
 ```
 features/  Gherkin feature files, one per story (e.g. us-0011-addin-shell.feature)
 steps/     step code; fixtures.ts holds the shared Given/When/Then and fixtures
-pages/     page objects (added when the app exists)
-mocks/     fake API responses and a fake office.js (added when needed)
+           (a fake EHCP API on every scenario, a console watcher and a dialog watcher)
+pages/     page objects (AssistantPage.ts: the add-in screen, found by role and visible text)
+mocks/     fake API responses (emails.ts) and a fake office.js (office.ts)
+fixtures/  settings read from environment variables (env.ts)
 ```
+
+No test ever reaches a real EHCP API: every call to `/api/...` is answered by the fake API in `steps/fixtures.ts`. The Outlook page's office.js is replaced by a fake (or blocked) in the scenarios that need it.
 
 ## Current status
 
-- **US-0011 (5103):** 39 planned tests (20 manual, 19 to automate), all `@wip`. They've been updated to match the first version of the app (`src/ehcp.assistant`). The step code isn't written yet.
+- **US-0011 (5103):** 41 tests: 21 manual and 20 automated. The 20 automated ones have step code and pass in Chrome and Edge against the hosted app (40 runs, about 25 seconds), so `npm test` runs them. The manual checks were run by hand on 3 Dec in the new Outlook on the web. O4 and O7 showed the pane not following an email change in a personal outlook.com account; Patrick couldn't reproduce it and confirms it works for him, so they're noted to retest in the next story.
 - **US-0012 (5112):** 30 planned tests (28 automated with fake API responses, 2 end-to-end against `rake up`), all `@wip`. The `@e2e` tag marks tests that need the real API and seeded data.
 - **Not yet hooked into the pipeline.** The plan is to add a `rake ui` task and a separate pipeline template that publishes the JUnit results. This will be agreed with the devs first.
 

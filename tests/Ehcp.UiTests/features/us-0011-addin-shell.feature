@@ -6,18 +6,24 @@
 #   index.html     standalone test harness (no office.js)
 #   taskpane.html  Outlook task pane (loads office.js)
 #
-# Status: the app exists but these scenarios have no step code yet, so:
-#   @wip    (on the Feature) the normal run and the pipeline skip every scenario (see grepInvert in playwright.config.ts)
-#   A scenario whose steps have no code yet FAILS if run on purpose (never a false pass).
-# When a scenario is automated and passing, move it to a feature without @wip, or tag the others @wip one by one.
+# Status (3 Dec): the 20 @automate scenarios have step code (steps/us-0011.steps.ts) and pass in
+# Chrome and Edge against the hosted app, so this feature is no longer @wip and they run in a normal run.
 #
-#   @manual    needs real Outlook Web; part of the 5107 smoke test checklist, never automated here
+#   @manual    needs real Outlook Web; part of the 5107 smoke test checklist, never automated here.
+#              A normal run skips them (see grepInvert in playwright.config.ts).
 #   @automate  automated with Playwright (standalone page, fake API responses, fake office.js)
+#   @wip       add to a single scenario if it stops being ready; a normal run skips it
 #
 # "TBC" marks an expected result that depends on an open question to the devs or the BA.
+# Hosting (3 Dec): DevOps hosted the app by hand as an Azure Static Web App,
+# https://proud-mud-0cbdc6903.3.azurestaticapps.net. The team shared manifest.azure.xml, which
+# points at it; the manifest.xml in the repo still points at https://localhost:5173 (local sideload).
+# The manual Outlook tests run in the new Outlook on the web with the hosted manifest. No certificate is needed.
+# Scope (Patrick, 3 Dec): the add-in loads in Outlook and the pane opens, closes and pins.
+# It does not fetch EHCP data inside Outlook yet; that is the next user story.
 # Unit tests U1 to U5 (Office detection) belong in the React app and are not listed here.
 
-@US-0011 @wip
+@US-0011
 Feature: Email AI Assistant add-in shell in Outlook Web
   As a User, I want to open a basic Email AI Assistant pane while viewing an email in Outlook Web,
   so that I can access the assistant alongside my correspondence.
@@ -43,7 +49,7 @@ Feature: Email AI Assistant add-in shell in Outlook Web
       When I upload the manifest as a custom add-in
       And I open an email
       Then the add-in installs without an error
-      And the add-in button is shown on the email
+      And the "EHCP Assistant" button is shown in the "EHCP" group on the email
 
     @manual
     Scenario: M4 Manifest is in source control and saved as a pipeline artefact
@@ -55,17 +61,27 @@ Feature: Email AI Assistant add-in shell in Outlook Web
     Scenario: M5 Manifest points at the dev sandbox, not localhost
       Given the add-in manifest from the repo
       Then its source location URLs point at the dev sandbox address
-      # Today the manifest points at https://localhost:5173 (local sideload); this changes with 5106
+      # manifest.azure.xml points at the hosted Static Web App; manifest.xml in the repo still points at localhost.
+      # TBC: which manifest goes in the repo and the pipeline (see M4)
 
   Rule: Deploy to sandbox (5106)
+    # The hosted address comes from UI_BASE_URL (for example https://proud-mud-0cbdc6903.3.azurestaticapps.net).
+    # D3 needs a redeploy; deployment is by hand today, not through the pipeline.
 
     @automate
     Scenario: D1 Hosted app opened directly loads in standalone mode
       When I open the hosted add-in address in a normal browser tab
-      Then the title "Email AI Assistant" is shown
+      Then the title "EHCP Assistant" is shown
       And the mode label "Standalone test harness" is shown
       And the "Email ID" box and the "Click" button are shown
-      # TBC: the app shows "EHCP Assistant"; Jamie named the product "Email AI Assistant"
+      # TBC: Jamie named the product "Email AI Assistant"; the app shows "EHCP Assistant", which this checks until it's decided
+
+    @automate
+    Scenario: D4 Hosted app has no developer-only controls
+      When I open the hosted add-in address in a normal browser tab
+      Then the "Specification email" list is not shown
+      And the "Process example" button is not shown
+      # Process example only runs in the Vite dev server and must not reach a hosted build
 
     @manual
     Scenario: D2 Hosted pane loads inside Outlook Web
@@ -105,12 +121,28 @@ Feature: Email AI Assistant add-in shell in Outlook Web
       # The Outlook id is not our API email id; the mapping is not built yet
 
     @manual
-    Scenario: O4 Switching email with the pane open never shows the old email id
-      Given the add-in is open on email A
+    Scenario: O4 Switching email with the pinned pane open never shows the old email id
+      Given the add-in is open and pinned on email A
       When I select email B without closing the pane
-      Then the pane shows the id of email B, or Outlook closes the pane
+      Then the pane stays open and shows the id of email B
       And the id of email A is never shown for email B
-      # Pinning is not in the manifest yet, so Outlook may close the pane; TBC whether pinning is in scope
+      # The manifest supports pinning (SupportsPinning true, from 66dd5d3).
+      # In the new Outlook on the web the Apps pane has no pin button and stays open on its own.
+      # 3 Dec (hosted build): in the new Outlook on the web with a personal outlook.com account, the pane stayed open
+      # but kept email A's id; closing and reopening showed the right id. Patrick could not reproduce it and confirms
+      # it works for him, so it is noted, not failed. Retest in the next story, when the pane loads data for the email.
+
+    @manual
+    Scenario: O10 Pin and unpin the pane in classic Outlook
+      Given the add-in is open on an email in classic Outlook for Windows
+      When I pin the pane
+      And I open a different email
+      Then the pane stays open and shows the id of the new email
+      When I unpin the pane
+      And I open a different email
+      Then Outlook closes the pane or keeps it open without an error
+      # The new Outlook on the web has no pin button, only "Expand/Collapse App pane" (covered by O4 and O8).
+      # TBC: whether classic Outlook is in scope; a personal test account can't be added to classic Outlook on a work laptop
 
     @manual
     Scenario: O5 Close and reopen on the same email loads again
@@ -131,6 +163,9 @@ Feature: Email AI Assistant add-in shell in Outlook Web
       When the open email is deleted or moved so nothing is selected
       Then the message "No email selected. Open an email to continue." is shown
       And no error or blank pane is shown
+      # 3 Dec (hosted build): same observation as O4. After the open email was deleted, and in an empty Drafts
+      # folder, the pane kept showing the deleted email's id. Patrick could not reproduce it and confirms it works
+      # for him, so it is noted, not failed. Retest with O4 in the next story.
 
     @manual
     Scenario: O8 Layout has room for the case view and possible-match list
