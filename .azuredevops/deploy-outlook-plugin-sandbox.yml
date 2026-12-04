@@ -1,0 +1,27 @@
+trigger: none
+pr: none
+
+variables:
+  - template: variables/global.yml
+  - group: Static-Web-App-V1-Sandbox
+
+pool:
+  vmImage: windows-latest
+
+steps:
+  - task: UseNode@1
+    inputs:
+      version: $(nodeVersion)
+    displayName: Install Node.js
+
+  - pwsh: |
+      cd src/ehcp.assistant
+      npm ci
+      npm run build
+    displayName: Build Outlook add-in
+
+  - pwsh: |
+      npx @azure/static-web-apps-cli deploy src/ehcp.assistant/dist --deployment-token $env:SWA_DEPLOYMENT_TOKEN --env production --verbose silly
+    env:
+      SWA_DEPLOYMENT_TOKEN: $(DeploymentToken)
+    displayName: Deploy to Static Web App
