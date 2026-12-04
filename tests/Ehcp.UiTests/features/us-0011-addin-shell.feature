@@ -56,13 +56,14 @@ Feature: Email AI Assistant add-in shell in Outlook Web
       Given the latest pipeline run for the branch
       Then the manifest is in the repo
       And the manifest is in the pipeline artefacts
+      # src/ehcp.assistant/manifest.azure.xml is in the repo since 95ffea9. TBC: whether the pipeline publishes it
 
     @manual
     Scenario: M5 Manifest points at the dev sandbox, not localhost
       Given the add-in manifest from the repo
       Then its source location URLs point at the dev sandbox address
-      # manifest.azure.xml points at the hosted Static Web App; manifest.xml in the repo still points at localhost.
-      # TBC: which manifest goes in the repo and the pipeline (see M4)
+      # src/ehcp.assistant/manifest.azure.xml (in the repo since 95ffea9) points at the hosted Static Web App;
+      # manifest.xml stays on https://localhost:5173 for local sideloading.
 
   Rule: Deploy to sandbox (5106)
     # The hosted address comes from UI_BASE_URL (for example https://proud-mud-0cbdc6903.3.azurestaticapps.net).
@@ -131,6 +132,8 @@ Feature: Email AI Assistant add-in shell in Outlook Web
       # 3 Dec (hosted build): in the new Outlook on the web with a personal outlook.com account, the pane stayed open
       # but kept email A's id; closing and reopening showed the right id. Patrick could not reproduce it and confirms
       # it works for him, so it is noted, not failed. Retest in the next story, when the pane loads data for the email.
+      # 4 Dec (hosted build with 3c0abf7, also in a clean InPrivate window): still seen, so the Office timing fix in
+      # 3c0abf7 was not the cause. Passed by decision for US-0011; if it is seen again in a later story, raise it as a bug.
 
     @manual
     Scenario: O10 Pin and unpin the pane in classic Outlook
@@ -165,7 +168,8 @@ Feature: Email AI Assistant add-in shell in Outlook Web
       And no error or blank pane is shown
       # 3 Dec (hosted build): same observation as O4. After the open email was deleted, and in an empty Drafts
       # folder, the pane kept showing the deleted email's id. Patrick could not reproduce it and confirms it works
-      # for him, so it is noted, not failed. Retest with O4 in the next story.
+      # for him, so it is noted, not failed. 4 Dec: passed by decision together with O4 (see the O4 note);
+      # if it is seen again in a later story, raise it as a bug.
 
     @manual
     Scenario: O8 Layout has room for the case view and possible-match list
@@ -304,4 +308,28 @@ Feature: Email AI Assistant add-in shell in Outlook Web
     Scenario: N12 Office never becomes ready
       Given the task pane page is loaded with a fake Office that never becomes ready
       When 10 seconds pass
-      Then the message "Office initialization timed out. Reopen the pane." is shown
+      Then the message "Office initialization timed out. Still waiting for Office to become ready." is shown
+      # Wording changed in 3c0abf7 (was "Office initialization timed out. Reopen the pane.")
+
+    @automate
+    Scenario: N13 Pane follows an email change and an empty selection
+      Given the task pane page is loaded with a fake Office that reports an Outlook host and a selected email
+      Then the REST id of the selected email is shown under "Selected email"
+      When the user selects another email in Outlook
+      Then the REST id of the new email is shown under "Selected email"
+      And the id of the first email is not shown
+      When the user leaves no email selected in Outlook
+      Then "No email selected. Open an email to continue." is shown under "Selected email"
+      # Automated version of O4 and O7, using a fake Office
+
+    @automate
+    Scenario: N14 Office ready after the timeout still follows email changes
+      Given the task pane page is loaded with a fake Office that becomes ready only when told
+      When 10 seconds pass
+      Then the message "Office initialization timed out. Still waiting for Office to become ready." is shown
+      When Office becomes ready
+      Then the timeout message is no longer shown
+      And the REST id of the selected email is shown under "Selected email"
+      When the user selects another email in Outlook
+      Then the REST id of the new email is shown under "Selected email"
+      # The case fixed in 3c0abf7. It did not change what O4 and O7 saw in real Outlook (retested 4 Dec)

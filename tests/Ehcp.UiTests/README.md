@@ -75,7 +75,7 @@ No test ever reaches a real EHCP API: every call to `/api/...` is answered by th
 
 ## Current status
 
-- **US-0011 (5103):** 41 tests: 21 manual and 20 automated. The 20 automated ones have step code and pass in Chrome and Edge against the hosted app (40 runs, about 25 seconds), so `npm test` runs them. The manual checks were run by hand on 3 Dec in the new Outlook on the web. O4 and O7 showed the pane not following an email change in a personal outlook.com account; Patrick couldn't reproduce it and confirms it works for him, so they're noted to retest in the next story.
+- **US-0011 (5103):** 43 tests: 21 manual and 22 automated. The automated ones have step code and run in Chrome and Edge, so `npm test` runs them. N13 and N14 check that the pane follows email changes, including when Office becomes ready after the 10-second timeout (fixed in 3c0abf7). The manual checks were run by hand on 3 Dec in the new Outlook on the web. O4 and O7 showed the pane not following an email change in a personal outlook.com account, and still did on 4 Dec after 3c0abf7 was deployed. Patrick couldn't reproduce it, so they're passed by decision; if it's seen again in a later story, it will be raised as a bug.
 - **US-0012 (5112):** 30 planned tests (28 automated with fake API responses, 2 end-to-end against `rake up`), all `@wip`. The `@e2e` tag marks tests that need the real API and seeded data.
 - **Not yet hooked into the pipeline.** The plan is to add a `rake ui` task and a separate pipeline template that publishes the JUnit results. This will be agreed with the devs first.
 

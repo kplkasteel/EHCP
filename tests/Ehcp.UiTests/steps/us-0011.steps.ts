@@ -2,7 +2,8 @@ import { expect } from '@playwright/test';
 import { Given, When, Then } from './fixtures';
 import { hostedUrl, mailboxId } from '../fixtures/env';
 import { apiProblems, emailRecord } from '../mocks/emails';
-import { fakeRestId, neverReady, officeScriptUrl, outlookReady } from '../mocks/office';
+import { fakeOfficeScript, fakeRestId, officeScriptUrl, restId, type Readiness } from '../mocks/office';
+import type { Page } from '@playwright/test';
 
 // Step code for features/us-0011-addin-shell.feature (the @automate scenarios).
 // The EHCP API is always faked (see the api fixture); office.js is faked or blocked per scenario.
@@ -30,16 +31,40 @@ When('I open the hosted add-in address in a normal browser tab', async ({ page }
   await page.goto(hostedUrl);
 });
 
+const secondEwsId = 'FAKE-EWS-ID-002';
+
+async function serveFakeOffice(page: Page, readiness: Readiness) {
+  await page.route(officeScriptUrl, route => route.fulfill({ contentType: 'application/javascript', body: fakeOfficeScript(readiness) }));
+}
+
 Given('the task pane page is loaded with a fake Office that reports an Outlook host and a selected email', async ({ page, app }) => {
-  await page.route(officeScriptUrl, route => route.fulfill({ contentType: 'application/javascript', body: outlookReady }));
+  await serveFakeOffice(page, 'now');
   await app.openTaskPane();
 });
 
 Given('the task pane page is loaded with a fake Office that never becomes ready', async ({ page, app }) => {
   // A fake clock, so the 10-second timeout can be passed without waiting 10 seconds.
   await page.clock.install();
-  await page.route(officeScriptUrl, route => route.fulfill({ contentType: 'application/javascript', body: neverReady }));
+  await serveFakeOffice(page, 'never');
   await app.openTaskPane();
+});
+
+Given('the task pane page is loaded with a fake Office that becomes ready only when told', async ({ page, app }) => {
+  await page.clock.install();
+  await serveFakeOffice(page, 'manual');
+  await app.openTaskPane();
+});
+
+When('Office becomes ready', async ({ page }) => {
+  await page.evaluate(() => (window as unknown as { __fakeOffice: { ready(): void } }).__fakeOffice.ready());
+});
+
+When('the user selects another email in Outlook', async ({ page }) => {
+  await page.evaluate(id => (window as unknown as { __fakeOffice: { select(id: string): void } }).__fakeOffice.select(id), secondEwsId);
+});
+
+When('the user leaves no email selected in Outlook', async ({ page }) => {
+  await page.evaluate(() => (window as unknown as { __fakeOffice: { select(id: null): void } }).__fakeOffice.select(null));
 });
 
 Given('the office.js address is blocked', async ({ page }) => {
@@ -133,6 +158,24 @@ Then('the email record is shown with its status, id, conversation, direction and
 Then('the REST id of the selected email is shown under "Selected email"', async ({ app }) => {
   await expect(app.selectedEmailHeading).toBeVisible();
   await expect(app.selectedEmailId).toHaveText(fakeRestId);
+});
+
+Then('the REST id of the new email is shown under "Selected email"', async ({ app }) => {
+  await expect(app.selectedEmailId).toHaveText(restId(secondEwsId));
+});
+
+Then('the id of the first email is not shown', async ({ page }) => {
+  await expect(page.getByText(fakeRestId)).toHaveCount(0);
+});
+
+Then('{string} is shown under "Selected email"', async ({ page, app }, text: string) => {
+  await expect(app.selectedEmailHeading).toBeVisible();
+  await expect(page.locator('section', { has: app.selectedEmailHeading }).getByText(text, { exact: true })).toBeVisible();
+  await expect(app.selectedEmailId).toHaveCount(0);
+});
+
+Then('the timeout message is no longer shown', async ({ app }) => {
+  await expect(app.status.getByText(/timed out/)).toHaveCount(0);
 });
 
 Then('the message {string} is shown', async ({ app }, text: string) => {
