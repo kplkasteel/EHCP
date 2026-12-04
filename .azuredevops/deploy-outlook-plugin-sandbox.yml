@@ -11,8 +11,8 @@ pool:
 steps:
   - task: UseNode@1
     inputs:
-      version: '${{ parameters.nodeVersion }}'
-    displayName: Use Node.js ${{ parameters.nodeVersion }}
+      version: $(nodeVersion)
+    displayName: Use Node.js $(nodeVersion)
 
   - pwsh: |
       cd src/ehcp.assistant
