@@ -21,7 +21,7 @@ steps:
     displayName: Build Outlook add-in
 
   - pwsh: |
-      npx @azure/static-web-apps-cli deploy src/ehcp.assistant/dist --deployment-token $env:SWA_DEPLOYMENT_TOKEN --env production --verbose
+      npx @azure/static-web-apps-cli deploy src/ehcp.assistant/dist --deployment-token $env:SWA_DEPLOYMENT_TOKEN --env production
     env:
       SWA_DEPLOYMENT_TOKEN: $(DeploymentToken)
     displayName: Deploy to Static Web App
