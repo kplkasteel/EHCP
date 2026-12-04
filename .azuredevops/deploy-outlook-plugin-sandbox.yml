@@ -11,8 +11,8 @@ pool:
 steps:
   - task: UseNode@1
     inputs:
-      version: $(nodeVersion)
-    displayName: Install Node.js
+      version: '${{ parameters.nodeVersion }}'
+    displayName: Use Node.js ${{ parameters.nodeVersion }}
 
   - pwsh: |
       cd src/ehcp.assistant
@@ -21,7 +21,7 @@ steps:
     displayName: Build Outlook add-in
 
   - pwsh: |
-      npx @azure/static-web-apps-cli deploy src/ehcp.assistant/dist --deployment-token $env:SWA_DEPLOYMENT_TOKEN --env production --verbose silly
+      npx @azure/static-web-apps-cli deploy src/ehcp.assistant/dist --deployment-token $env:SWA_DEPLOYMENT_TOKEN --env production --verbose
     env:
       SWA_DEPLOYMENT_TOKEN: $(DeploymentToken)
     displayName: Deploy to Static Web App
