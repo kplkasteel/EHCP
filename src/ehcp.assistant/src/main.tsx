@@ -13,7 +13,7 @@ type Attribute = { type: string; value: string; confidenceBand?: string };
 type Communication = { emailId: string; receivedDateTime: string; subject?: string; summary?: string; keyFacts?: string[] };
 type CaseRecord = { entityId: string; name: string; caseId?: string; nhsNumber?: string; dateOfBirth?: string; relationships: Relationship[]; attributes: Attribute[]; communications: Communication[] };
 const mailboxId = import.meta.env.VITE_MAILBOX_ID || 'ehcp-team-shared-1';
-const demoEnabled = import.meta.env.DEV && import.meta.env.VITE_EHCP_DEMO === 'true';
+const demoEnabled = import.meta.env.DEV && import.meta.env.VITE_EHCP_DEMO === 'true' && mailboxId === 'ehcp-team-shared-1';
 
 function CaseDetails({ record, onBack }: { record: CaseRecord; onBack: () => void }) {
     return <section aria-label="Case details" className="case-details">

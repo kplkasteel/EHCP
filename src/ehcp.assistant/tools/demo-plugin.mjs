@@ -23,8 +23,8 @@ export function demoPlugin() {
             const send = status => { res.statusCode = status; res.end(); };
             if (req.method !== 'POST' || !req.headers['content-type']?.startsWith('application/json')) return send(405);
             if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) return send(403);
-            if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) return send(403);
             try {
+                if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) return send(403);
                 let body = '';
                 for await (const chunk of req) { body += chunk; if (body.length > 1024) return send(413); }
                 const { emailId } = JSON.parse(body);

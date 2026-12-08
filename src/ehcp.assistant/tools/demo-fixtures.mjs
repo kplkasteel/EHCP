@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { demoIds } from '../src/demo.mjs';
 // This file is one level below the frontend; traverse to repository root.
-const data = new URL('../../../../tests/Ehcp.Specs/data/', import.meta.url);
+const data = new URL('../../../tests/Ehcp.Specs/data/', import.meta.url);
 const read = async name => JSON.parse(await readFile(new URL(name, data), 'utf8'));
 const child = (name, fields = {}) => ({ name, nhsNumber: null, dateOfBirth: null, relationships: [], attributes: [], ...fields });
 export async function makeFixture(emailId) {
