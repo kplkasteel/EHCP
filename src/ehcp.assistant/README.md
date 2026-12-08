@@ -1,30 +1,43 @@
 # EHCP Assistant
-Simple React/TypeScript/Vite email-results list and Outlook task pane.
+Shared React/TypeScript/Vite standalone test harness and Outlook task pane.
 
-## Run standalone (Windows PowerShell)
-Requires Node.js 22+ and running EHCP API / seeded Cosmos emulator.
+## Run the US-0012 synthetic end-to-end demo (Windows PowerShell)
+
+Use a local Cosmos emulator, Azurite, .NET SDK, Azure Functions Core Tools, Ruby/Rake and Node. **Do not run this against a live mailbox or production storage.** Stop any previous local EHCP hosts first; use a dedicated database and queue so Specs and existing case data are untouched. The test utility is not deployed.
+
+From the repository root in one PowerShell window:
 
 ```powershell
+$env:Cosmos__Database = 'ehcp-us0012-demo'
+$env:ProcessingQueueName = 'ehcp-us0012-demo'
+rake up
+```
+
+The existing rake configuration initializes the local containers and starts API (5100), Mock Graph (7101), Mock Extraction (7102), processing and Azurite. In another window:
+
+```powershell
+cd src/ehcp.assistant
 Copy-Item .env.example .env.local
-npm install
+# Edit .env.local: VITE_EHCP_DEMO=true
+npm ci
 npm run dev
 ```
-Open http://localhost:5173, enter the stored EHCP email ID and click **Click**. API calls are proxied by Vite to http://localhost:5100 (configurable), avoiding local browser CORS issues. Start the existing EHCP environment with `rake up` from its repository; run the API alone only if Cosmos is already available and configured. No processing is triggered by lookup.
 
-Try `spec-email-002` or `scenario-5-fuzzy-name-possible-matches` if present in the selected mailbox. Specs can delete or replace fixtures, so verify they actually exist; use synthetic data only. Change `VITE_MAILBOX_ID` to select a different mailbox, and restart Vite. Never expose the anonymous EHCP API or this harness publicly. Do not use real pupil data until authentication, authorization, and privacy controls are implemented.
+Open http://localhost:5173 and paste one of the four supplied IDs (defined in src/demo.mjs), then click **Click**. For Outlook sideload, additionally set EHCP_HTTPS=true and trust the local dev certificate, then use manifest.xml and the same running Vite app. The Outlook task pane automatically loads a mapped demo email when it is selected. Unknown Outlook IDs still report that application-key mapping is not configured.
 
-## Contract
-Checked against main: https://github.com/kplkasteel/EHCP/blob/main/src/Ehcp.ApiFunctions/RecordFunctions.cs and https://github.com/kplkasteel/EHCP/blob/main/src/Ehcp.Core/Documents.cs . GET `/api/mailboxes/{mailboxId}/emails/{emailId}` returns EmailDocument, not the original Graph email body. Case IDs and candidate scores are displayed but full case retrieval is deliberately deferred. Raw response is expandable, not persisted or logged. Production hosting must route `/api` to an authenticated backend; Vite proxy is development only.
+| ID ending | Reused Specs example | Expected |
+| --- | --- | --- |
+| dvK-AAA= | spec-f-different-name-different-dob | zero |
+| dvK_AAA= | spec-f-fuzzy-name-only | one |
+| dvK9AAA= | spec-s-competing-ids | multiple (Conflict) |
+| dvK8AAA= | scenario-12-multi-child | grouped children, including Folded, PendingMatch and Conflict |
 
-## Office integration scaffold
-`index.html` intentionally omits Office.js; `taskpane.html` loads it from Microsoft. The shared React application detects Office, waits for onReady, reads itemId, converts to REST v2 ID, subscribes to ItemChanged and removes its handler on disposal. If no host is detected it uses the test harness. Outlook mode does not display the test textbox. The current backend explicitly distinguishes `GraphMessageId` from the Cosmos-safe `EmailId` (see https://github.com/kplkasteel/EHCP/blob/main/src/Ehcp.Core/Processing.cs ). No verified mapping is available; Outlook displays the captured identifier but does not send an unverified key to the API. Mailbox mapping also needs agreement before live use.
+For the first lookup of a missing demo ID, the local Vite-only middleware runs a test utility that creates synthetic baseline case documents (not email results), posts the original-style Graph message and extraction fixture to existing mock endpoints, and enqueues the existing ProcessEmailMessage contract. The actual processing function calls Graph, extraction, matching and Cosmos; the UI polls the real GetEmail API. Case details use only GET Case. Existing terminal records are reused. The utility uses the default local Cosmos emulator credentials/endpoint, the fixed demo database and queue, and default local mock ports; do not override these without adapting the harness. To repeat from a clean slate stop the hosts and delete only the dedicated demo database/queue using local emulator tooling, then restart. The server process deduplicates submitted demo IDs until restarted.
 
-After ten seconds without Office readiness, the pane shows a waiting message. A later `onReady` still reads the current selection and registers `ItemChanged`; only disposing the pane cancels initialization and selection tracking.
+## Normal standalone and Outlook modes
+Set VITE_EHCP_DEMO=false to use read-only lookups against the configured API. Any valid EHCP application ID can be entered in standalone mode; known Outlook demo IDs can retrieve already-processed records. The test textbox never appears in Outlook. Vite proxies /api to EHCP_API_TARGET (default http://localhost:5100). The static deployment does not contain the dev middleware or start processing; it needs the existing API routed to /api and the four records preprocessed locally or in an approved test environment. Production Graph-to-application-ID mapping and authentication remain separate work. Never expose the anonymous API publicly or use real pupil data.
 
-## Smoke test (procedure, not executed)
-1. Run standalone as above, enter a known stored ID: expect record and status. Try missing ID: expect controlled not-found message. Try invalid ID: expect validation. Stop API: expect controlled error. Reopen browser: no previous record retained.
-2. For Outlook test only, set `EHCP_HTTPS=true` in .env.local, restart Vite and ensure browser trusts the development certificate (replace with organisation-approved trusted certificate if needed). Verify https://localhost:5173/taskpane.html loads. For remote tenant hosting, deploy both HTML entry points and assets behind HTTPS, and replace every localhost origin in manifest.xml with approved host. Localhost is only for local sideload.
-3. Validate manifest with `npx office-addin-manifest validate manifest.xml` (requires npm access). In agreed Outlook Web tenant, use its custom-add-in installation/sideload flow (for example https://aka.ms/olksideload), upload manifest.xml if permitted. Tenant policy may require admin deployment. Open a received message, select EHCP Assistant in Apps; expect pane within Outlook. Verify identifier or a controlled no-selection/error message. Close and reopen pane; expect current selection. Change email with pane open if supported by host; expect new context, never stale record. Pinning support is not configured in this initial manifest; if Outlook closes pane on selection change, reopen it. Record tenant, browser, date, actual outcomes and screenshots using synthetic data. No claim of successful installation until performed.
+## Contract and verification
+GET /api/mailboxes/{mailboxId}/emails/{emailId} returns EmailDocument; GET /api/mailboxes/{mailboxId}/cases/{entityId} returns CaseDocument. Candidates are grouped by extracted child, in API order, showing the existing ID, confidence and score if present. No score is calculated; opening a candidate does not change matching or case data. Back restores the list; changing email cancels previous requests. Case relationships, attributes and communications show only returned information.
 
-## Verification
-`npm test` checks API lookup and Office selection tracking, including late readiness after timeout and cleanup, using Node's built-in runner. `npm run build` type-checks and builds both entry points. The unused Vite-template ESLint configuration has been removed; no lint command is configured. Outlook tenant behavior must still be verified manually.
+Run npm test and npm run build. Then smoke-test all four IDs from the standalone UI and the Outlook task pane with the local environment running. Verify opening/back navigation and the empty state, plus selection changes while requests are in flight. Existing backend Specs remain unchanged; run rake go separately on the normal test database. Outlook host installation and actual processing need to be verified in the local environment.

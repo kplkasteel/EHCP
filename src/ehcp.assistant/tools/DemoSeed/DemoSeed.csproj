@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Ehcp.Infrastructure/Ehcp.Infrastructure.csproj" />
+    <PackageReference Include="Azure.Storage.Queues" Version="12.28.2" />
+  </ItemGroup>
+</Project>

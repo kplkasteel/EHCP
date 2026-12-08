@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { demoPlugin } from './tools/demo-plugin.mjs';
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '');
@@ -24,7 +25,8 @@ export default defineConfig(({ mode }) => {
         },
 
         plugins: [
-            react()
+            react(),
+            ...(env.VITE_EHCP_DEMO === 'true' ? [demoPlugin()] : [])
         ],
 
         server: {

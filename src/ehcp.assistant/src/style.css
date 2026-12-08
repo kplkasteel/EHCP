@@ -136,3 +136,18 @@ li {
 summary {
     cursor: pointer
 }
+.child-group { padding: 10px 0; }
+.child-group h3 { margin: 0 0 8px; }
+.candidate-list, .detail-list { list-style: none; padding: 0; margin: 0; }
+.candidate-list > li + li { margin-top: 8px; }
+button.candidate { width: 100%; text-align: left; background: #faf8ff; color: #18233a; border: 1px solid #e4dcff; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; }
+.candidate strong { flex-basis: 100%; overflow-wrap: anywhere; min-width: 0; }
+.candidate:hover, .candidate:focus-visible { background: #eee8ff; }
+.open-label { margin-left: auto; color: #5431b0; font-size: 12px; }
+button.secondary { background: white; color: #5431b0; border: 1px solid #d5c7ff; margin-bottom: 12px; }
+.case-banner { background: #f3efff; padding: 12px; border-radius: 6px; margin-bottom: 14px; overflow-wrap: anywhere; }
+.case-banner h2 { font-size: 20px; margin: 3px 0; }
+.case-banner p { margin: 0; }
+.detail-list > li { padding: 10px 0; border-bottom: 1px solid #e5e5ef; overflow-wrap: anywhere; }
+.detail-list > li > small, .detail-list > li > strong { display: block; }
+.notice { padding: 10px; background: #fff8e6; border: 1px solid #f1ce7b; border-radius: 6px; }
