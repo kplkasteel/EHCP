@@ -21,6 +21,12 @@ test('exact demo mapping only; each fixture supplies source data, not matching r
         assert.equal(demoEmailKey(id), id);
         const f = await makeFixture(id);
         assert.equal(f.graph.id, id);
+        assert.equal(f.email.id, id);
+        assert.equal(f.email.status, 'Unprocessed');
+        assert.equal(f.graph.conversationId, f.email.conversationId);
+        assert.equal(f.graph.receivedDateTime, f.email.receivedDateTime);
+        assert.deepEqual(f.message, { mailboxId: 'ehcp-team-shared-1', emailId: id, graphMessageId: id });
+        assert.ok(f.email.children.every(c => c.status === 'Unprocessed' && c.possibleCaseMatches.length === 0));
         assert.ok(f.extraction.children.length);
         assert.ok(f.cases.every(c => c.id === c.entityId && c.id.startsWith('us0012-demo-')));
         assert.ok(f.extraction.children.every(c => !('possibleCaseMatches' in c)));

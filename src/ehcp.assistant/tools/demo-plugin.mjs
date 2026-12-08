@@ -4,9 +4,17 @@ import { demoIds } from '../src/demo.mjs';
 import { makeFixture } from './demo-fixtures.mjs';
 
 const project = fileURLToPath(new URL('./DemoSeed/DemoSeed.csproj', import.meta.url));
+const assembly = fileURLToPath(new URL('./DemoSeed/bin/Debug/net10.0/DemoSeed.dll', import.meta.url));
+function buildHelper() {
+    return new Promise((resolve, reject) => {
+        const child = spawn('dotnet', ['build', project, '--configuration', 'Debug'], { stdio: 'inherit', windowsHide: true });
+        child.on('error', reject);
+        child.on('close', code => code === 0 ? resolve() : reject(new Error('DemoSeed build failed (' + code + ')')));
+    });
+}
 function seed(fixture) {
     return new Promise((resolve, reject) => {
-        const process = spawn('dotnet', ['run', '--project', project, '--no-launch-profile'], { stdio: ['pipe', 'ignore', 'inherit'], windowsHide: true });
+        const process = spawn('dotnet', [assembly], { stdio: ['pipe', 'inherit', 'inherit'], windowsHide: true });
         const timeout = setTimeout(() => { process.kill(); reject(new Error('Demo seed timed out')); }, 120000);
         process.on('error', error => { clearTimeout(timeout); reject(error); });
         process.on('close', code => { clearTimeout(timeout); code === 0 ? resolve() : reject(new Error('Demo seed exited with code ' + code)); });
@@ -16,9 +24,11 @@ function seed(fixture) {
 }
 export function demoPlugin() {
     const pending = new Map();
-    // Serialise operations to avoid concurrent dotnet builds and duplicate queue messages.
+    // Serialise fixture submission to avoid duplicate queue messages.
     let serial = Promise.resolve();
-    return { name: 'ehcp-local-demo', apply: 'serve', configureServer(server) {
+    return { name: 'ehcp-local-demo', apply: 'serve', async configureServer(server) {
+        // Build once before Vite serves either entry point; selection runs the compiled helper only.
+        await buildHelper();
         server.middlewares.use('/__ehcp_demo/prepare', async (req, res) => {
             const send = status => { res.statusCode = status; res.end(); };
             if (req.method !== 'POST' || !req.headers['content-type']?.startsWith('application/json')) return send(405);
