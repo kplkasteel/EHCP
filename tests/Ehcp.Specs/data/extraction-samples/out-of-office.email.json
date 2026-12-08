@@ -1,0 +1,11 @@
+{
+  "mailboxId": "ehcp-team-shared-1",
+  "email": {
+    "id": "sample-out-of-office",
+    "conversationId": "sample-thread-002",
+    "direction": "inbound",
+    "receivedDateTime": "2026-01-13T16:05:00Z",
+    "subject": "Automatic reply: Out of office",
+    "body": "Thank you for your email. I am out of the office until Monday 19 January and will reply when I return."
+  }
+}

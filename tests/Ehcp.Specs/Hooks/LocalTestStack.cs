@@ -135,6 +135,8 @@ internal static class LocalTestStack
             ["MockExtraction__BaseUrl"] = "http://localhost:7102",
             ["Processing__Graph__BaseUrl"] = "http://localhost:7101",
             ["Processing__Extraction__Endpoint"] = "http://localhost:7102/api/extract",
+            // rake integration and rake ai_eval set foundry; all other runs use the mock extraction service.
+            ["Processing__Extraction__Mode"] = Environment.GetEnvironmentVariable("Processing__Extraction__Mode") ?? "mock",
             ["Processing__Graph__Mailboxes__ehcp-team-shared-1"] = "ehcp-team-shared-1@example.com",
             ["Cosmos__Mailboxes__ehcp-team-shared-1__EmailsContainer"] = "ehcp-team-emails",
             ["Cosmos__Mailboxes__ehcp-team-shared-1__CasesContainer"] = "ehcp-team-cases"

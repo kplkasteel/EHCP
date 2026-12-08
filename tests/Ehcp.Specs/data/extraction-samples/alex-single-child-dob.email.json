@@ -1,0 +1,11 @@
+{
+  "mailboxId": "ehcp-team-shared-1",
+  "email": {
+    "id": "sample-alex-single-child-dob",
+    "conversationId": "sample-thread-001",
+    "direction": "inbound",
+    "receivedDateTime": "2026-01-12T09:30:00Z",
+    "subject": "Request for support for Alex Example",
+    "body": "Hello,\n\nI am writing to ask for an assessment for my son, Alex Example, who was born on 14 March 2016. He has difficulty with speech and language.\n\nKind regards,\nSam Example"
+  }
+}

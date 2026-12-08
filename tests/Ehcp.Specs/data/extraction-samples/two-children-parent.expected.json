@@ -1,0 +1,27 @@
+{
+  "relevance": true,
+  "children": [
+    {
+      "name": "Jordan Test",
+      "nhsNumber": null,
+      "dateOfBirth": "2014-05-02",
+      "relationships": [
+        { "type": "parent", "name": "Riley Test", "email": "riley.test@example.com", "phone": null }
+      ],
+      "attributes": [
+        { "type": "school", "value": "Hillside Primary School" }
+      ]
+    },
+    {
+      "name": "Casey Test",
+      "nhsNumber": null,
+      "dateOfBirth": "2017-09-21",
+      "relationships": [
+        { "type": "parent", "name": "Riley Test", "email": "riley.test@example.com", "phone": null }
+      ],
+      "attributes": [
+        { "type": "school", "value": "Hillside Primary School" }
+      ]
+    }
+  ]
+}

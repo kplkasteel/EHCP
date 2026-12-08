@@ -11,6 +11,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="data\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="data\extraction-samples\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="livingdocgen.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- LivingDocGen.Reqnroll.Integration 3.0.0's nuspec is missing copyToOutput="true" on its

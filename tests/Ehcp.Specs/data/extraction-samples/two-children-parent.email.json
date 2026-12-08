@@ -1,0 +1,11 @@
+{
+  "mailboxId": "ehcp-team-shared-1",
+  "email": {
+    "id": "sample-two-children-parent",
+    "conversationId": "sample-thread-003",
+    "direction": "inbound",
+    "receivedDateTime": "2026-01-14T11:20:00Z",
+    "subject": "EHCP request for Jordan and Casey Test",
+    "body": "Dear EHCP team,\n\nPlease consider an EHCP assessment for my children, Jordan Test (born 2014-05-02) and Casey Test (born 2017-09-21). Both attend Hillside Primary School.\n\nRegards,\nRiley Test (parent)\nriley.test@example.com"
+  }
+}

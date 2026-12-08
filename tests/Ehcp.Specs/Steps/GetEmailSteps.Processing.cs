@@ -81,6 +81,17 @@ public sealed partial class GetEmailSteps
             file.ExtractedChildren, Relevance: file.Relevance, Rationale: file.Rationale);
     }
 
+    // The Processing host reads the same variable at startup, so both processes agree on the mode.
+    private static bool FoundryExtractionMode => EnvOr("Processing__Extraction__Mode", "mock") == "foundry";
+
+    [Given("the Foundry extraction agent is used for extraction")]
+    public void GivenTheFoundryExtractionAgentIsUsedForExtraction()
+    {
+        if (!FoundryExtractionMode)
+            throw new InvalidOperationException(
+                "This scenario needs the Processing host in foundry mode. Run it with `rake integration` or `rake ai_eval`. If Processing was already running under `rake up`, restart it with Processing__Extraction__Mode=foundry set.");
+    }
+
     [Given("we setup mock graph api to return dataset {string}")]
     public async Task GivenWeSetupMockGraphApiToReturnDataset(string dataset)
     {
@@ -98,7 +109,6 @@ public sealed partial class GetEmailSteps
     {
         QueueMessageFile message = await ReadDatasetAsync<QueueMessageFile>(dataset);
         Assert.NotNull(_pendingGraphEmail);
-        Assert.NotNull(_pendingExtraction);
         Assert.NotNull(_pendingGraphMessage);
         if (_pendingGraphEmail.Id != message.GraphMessageId)
             throw new InvalidOperationException(
@@ -116,8 +126,11 @@ public sealed partial class GetEmailSteps
         _pendingGraphMessage = _pendingGraphMessage with { ReceivedDateTime = seededEmail.ReceivedDateTime };
 
         await SeedAsync(MockGraphBaseUrl, _pendingGraphMessage);
-        var extractionFixture = new ExtractionFixtureFile(message.MailboxId, message.GraphMessageId, _pendingExtraction);
-        await SeedAsync(MockExtractionBaseUrl, extractionFixture);
+        if (!FoundryExtractionMode)
+        {
+            Assert.NotNull(_pendingExtraction);
+            await SeedAsync(MockExtractionBaseUrl, new ExtractionFixtureFile(message.MailboxId, message.GraphMessageId, _pendingExtraction));
+        }
 
         var queue = new QueueClient(AzureWebJobsStorage, ProcessingQueueName,
             new QueueClientOptions { MessageEncoding = QueueMessageEncoding.Base64 });

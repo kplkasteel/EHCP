@@ -1,0 +1,64 @@
+{
+  "title": "EmailExtraction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["children", "summary", "relevance", "rationale"],
+  "properties": {
+    "children": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/extractedChild" }
+    },
+    "summary": { "type": ["string", "null"] },
+    "relevance": { "type": ["boolean", "null"] },
+    "rationale": { "type": ["string", "null"] }
+  },
+  "$defs": {
+    "extractedChild": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "nhsNumber", "dateOfBirth", "relationships", "attributes"],
+      "properties": {
+        "name": { "type": ["string", "null"] },
+        "nhsNumber": { "type": ["string", "null"] },
+        "dateOfBirth": { "type": ["string", "null"], "format": "date" },
+        "relationships": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/relationship" }
+        },
+        "attributes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/caseAttribute" }
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "name", "email", "phone", "confidenceBand"],
+      "properties": {
+        "type": { "type": "string", "enum": ["parent"] },
+        "name": { "type": "string" },
+        "email": { "type": ["string", "null"] },
+        "phone": { "type": ["string", "null"] },
+        "confidenceBand": { "$ref": "#/$defs/confidenceBand" }
+      }
+    },
+    "caseAttribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "value", "confidenceBand"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["address", "gp", "parentNeeds", "siblings", "school", "dfeId", "mosaicId", "synergyId"]
+        },
+        "value": { "type": "string" },
+        "confidenceBand": { "$ref": "#/$defs/confidenceBand" }
+      }
+    },
+    "confidenceBand": {
+      "type": "string",
+      "enum": ["VeryLow", "Low", "Medium", "High", "VeryHigh"]
+    }
+  }
+}

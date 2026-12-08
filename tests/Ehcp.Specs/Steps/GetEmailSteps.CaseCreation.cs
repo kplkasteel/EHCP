@@ -203,9 +203,19 @@ public sealed partial class GetEmailSteps
         switch (expected, actual)
         {
             case (JsonObject expectedObject, JsonObject actualObject):
-                foreach (KeyValuePair<string, JsonNode?> pair in expectedObject)
+                foreach (KeyValuePair<string, JsonNode?> pair in expectedObject.ToList())
                 {
                     if (!actualObject.ContainsKey(pair.Key)) continue;
+                    // Only the live agent fixture (scenario-1-single-child-foundry-expected-result.json, @integration) uses an
+                    // array here. Deterministic mock fixtures use a single band string, so they still compare exactly.
+                    // An array lists the bands the agent may return; keep the actual band when it is listed.
+                    if (pair.Key == "confidenceBand" && pair.Value is JsonArray allowedBands
+                        && actualObject[pair.Key]?.GetValue<string>() is string actualBand
+                        && allowedBands.Any(band => band?.GetValue<string>() == actualBand))
+                    {
+                        expectedObject[pair.Key] = actualBand;
+                        continue;
+                    }
                     if (pair.Key == "attributes"
                         && pair.Value is JsonArray expectedAttributes
                         && actualObject[pair.Key] is JsonArray actualAttributes)

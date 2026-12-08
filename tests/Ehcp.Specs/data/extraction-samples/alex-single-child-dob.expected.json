@@ -1,0 +1,14 @@
+{
+  "relevance": true,
+  "children": [
+    {
+      "name": "Alex Example",
+      "nhsNumber": null,
+      "dateOfBirth": "2016-03-14",
+      "relationships": [
+        { "type": "parent", "name": "Sam Example", "email": null, "phone": null }
+      ],
+      "attributes": []
+    }
+  ]
+}

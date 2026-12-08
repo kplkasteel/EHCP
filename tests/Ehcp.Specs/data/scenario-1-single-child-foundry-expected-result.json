@@ -1,0 +1,29 @@
+{
+  "id": "scenario-1-single-child",
+  "conversationId": "spec-thread-001",
+  "direction": "inbound",
+  "status": "Processed",
+  "receivedDateTime": "2026-11-01T09:00:00Z",
+  "children": [
+    {
+      "name": "Alex Example",
+      "status": "PendingMatch",
+      "nhsNumber": null,
+      "dateOfBirth": "2016-03-14",
+      "matchedCaseId": null,
+      "possibleCaseMatches": [],
+      "relationships": [
+        {
+          "type": "parent",
+          "name": "Sam Example",
+          "email": null,
+          "phone": null,
+          "confidenceBand": ["VeryHigh", "High"],
+          "userStatus": null,
+          "sourceEmailId": null
+        }
+      ],
+      "attributes": []
+    }
+  ]
+}

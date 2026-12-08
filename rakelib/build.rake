@@ -33,8 +33,9 @@ def configure_environment
     'Processing__Graph__ClientId' => MOCK_GRAPH_ID,
     'Processing__Graph__ClientSecret' => 'local-mock-secret',
     'Processing__Graph__Mailboxes__ehcp-team-shared-1' => 'mock-mailbox@localhost',
-    'Processing__Extraction__Mode' => 'Live',
+    'Processing__Extraction__Mode' => 'mock',
     'Processing__Extraction__Endpoint' => "#{MOCK_EXTRACTION_URL}/api/extract",
+    'Processing__Extraction__Foundry__ProjectEndpoint' => 'https://jamielupton-8037-resource.services.ai.azure.com/api/projects/jamielupton-8037',
     'MockGraph__BaseUrl' => MOCK_GRAPH_URL,
     'MockExtraction__BaseUrl' => MOCK_EXTRACTION_URL
   }.each { |name, value| ENV[name] ||= value }

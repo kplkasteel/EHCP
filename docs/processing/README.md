@@ -24,7 +24,7 @@ $env:Cosmos__Initialize = "true"
 [Environment]::SetEnvironmentVariable("Cosmos__Mailboxes__ehcp-team-shared-1__CasesContainer", "scenario-cases", "Process")
 $env:Processing__Graph__Mode = "Mock"
 $env:Processing__Graph__DataPath = (Resolve-Path docs/processing/sample-graph-email.json).Path
-$env:Processing__Extraction__Mode = "Mock"
+$env:Processing__Extraction__Mode = "mock"
 $env:Processing__Extraction__DataPath = (Resolve-Path docs/processing/sample-ai-extract.json).Path
 ```
 
@@ -104,9 +104,9 @@ extraction HTTP service; it does not provision an AI model.
 
 | Setting | Value |
 | --- | --- |
-| Processing__Extraction__Mode | Live |
+| Processing__Extraction__Mode | `mock` (default, HTTP extraction service) or `foundry` (Azure AI Foundry agent). Case-insensitive. |
 | Processing__Extraction__Endpoint | Full HTTPS POST URL |
-| Processing__Extraction__ApiKey | Optional X-Api-Key |
+| Processing__Extraction__Foundry__ApiKey | Foundry API key, sent as the `api-key` header. Required when Extraction Mode is `foundry` |
 
 Request body: { "mailboxId": "...", "email": { ... } }, where email has the
 same fields as the email object in sample-graph-email.json.
