@@ -34,6 +34,12 @@ export default defineConfig(({ mode }) => {
             port: 5173,
             strictPort: true,
 
+            // DemoSeed builds while Vite is running. Ignore its generated .NET files
+            // so Windows file locks cannot crash the dev-server watcher.
+            watch: {
+                ignored: ['**/tools/DemoSeed/bin/**', '**/tools/DemoSeed/obj/**']
+            },
+
             https: env.EHCP_HTTPS === 'true'
                 ? {
                     key: fs.readFileSync(
