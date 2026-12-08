@@ -13,7 +13,7 @@ $env:ProcessingQueueName = 'ehcp-us0012-demo'
 rake up
 ```
 
-The existing rake configuration initializes the local containers and starts API (5100), Mock Graph (7101), Mock Extraction (7102), processing and Azurite. In another window:
+Rake up also creates the opt-in demo queue before launching the processing host; no manual queue setup is necessary. Normal rake up and rake go remain unchanged. The existing rake configuration initializes the local containers and starts API (5100), Mock Graph (7101), Mock Extraction (7102), processing and Azurite. In another window:
 
 ```powershell
 cd src/ehcp.assistant

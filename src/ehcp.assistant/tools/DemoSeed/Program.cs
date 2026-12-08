@@ -10,6 +10,13 @@ using Microsoft.Azure.Cosmos;
 
 const string mailbox = "ehcp-team-shared-1";
 const string database = "ehcp-us0012-demo";
+var queue = new QueueClient("UseDevelopmentStorage=true", "ehcp-us0012-demo", new QueueClientOptions { MessageEncoding = QueueMessageEncoding.Base64 });
+if (args is ["--ensure-queue"])
+{
+    await queue.CreateIfNotExistsAsync();
+    Console.WriteLine("Local demo queue ready: ehcp-us0012-demo");
+    return;
+}
 var json = CosmosDocumentStore<CaseDocument>.JsonOptions;
 using var input = JsonDocument.Parse(await Console.In.ReadToEndAsync());
 var fixture = input.RootElement;
@@ -43,6 +50,5 @@ graph.EnsureSuccessStatusCode();
 using var extraction = await http.PostAsJsonAsync("http://localhost:7102/api/seed",
     new { mailboxId = mailbox, emailId, result = fixture.GetProperty("extraction") }, json);
 extraction.EnsureSuccessStatusCode();
-var queue = new QueueClient("UseDevelopmentStorage=true", "ehcp-us0012-demo", new QueueClientOptions { MessageEncoding = QueueMessageEncoding.Base64 });
 await queue.CreateIfNotExistsAsync();
 await queue.SendMessageAsync(JsonSerializer.Serialize(new ProcessEmailMessage(mailbox, emailId, emailId), json));

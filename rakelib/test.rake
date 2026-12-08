@@ -132,6 +132,12 @@ task up: :build do
   azurite = nil
   begin
     azurite = start_azurite
+    # The opt-in UI demo uses a fresh queue. Provision it before the trigger starts.
+    # Leave ordinary rake up and rake go unchanged.
+    if ENV['ProcessingQueueName'] == 'ehcp-us0012-demo'
+      abort 'The UI demo requires local Azurite storage.' unless ENV['AzureWebJobsStorage'] == 'UseDevelopmentStorage=true'
+      dotnet 'run', '--project', 'src/ehcp.assistant/tools/DemoSeed/DemoSeed.csproj', '--no-launch-profile', '--', '--ensure-queue'
+    end
     start_services(pids)
     wait_for_services(pids)
     puts "Services ready: API #{BASE_URL}, MockGraph #{MOCK_GRAPH_URL}, MockExtraction #{MOCK_EXTRACTION_URL}. Ctrl+C to stop."
