@@ -9,14 +9,9 @@ using Ehcp.Infrastructure;
 using Microsoft.Azure.Cosmos;
 
 const string mailbox = "ehcp-team-shared-1";
-const string database = "ehcp-us0012-demo";
-var queue = new QueueClient("UseDevelopmentStorage=true", "ehcp-us0012-demo", new QueueClientOptions { MessageEncoding = QueueMessageEncoding.Base64 });
-if (args is ["--ensure-queue"])
-{
-    await queue.CreateIfNotExistsAsync();
-    Console.WriteLine("Local demo queue ready: ehcp-us0012-demo");
-    return;
-}
+const string database = "ehcp-team-shared-1";
+// Use the original local rake up defaults, never a separate processing queue.
+var queue = new QueueClient("UseDevelopmentStorage=true", "ehcp-processing", new QueueClientOptions { MessageEncoding = QueueMessageEncoding.Base64 });
 var json = CosmosDocumentStore<CaseDocument>.JsonOptions;
 using var input = JsonDocument.Parse(await Console.In.ReadToEndAsync());
 var fixture = input.RootElement;

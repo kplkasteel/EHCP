@@ -10,8 +10,8 @@ export async function makeFixture(emailId) {
     const fuzzy = 'scenario-5-fuzzy-name-possible-matches';
     const multi = 'scenario-12-multi-child';
     const cases = await read((index === 3 ? multi : fuzzy) + '-cases.json');
-    // Keep original synthetic identifiers and evidence; use a different local database
-    // from the Specs, and a distinct namespace for the case document IDs.
+    // Synthetic case documents use a distinct ID namespace in the existing local database.
+    // Run demos separately from the Specs; their fixture lifecycle is not isolated.
     const demoCases = cases.map(c => ({ ...c, id: 'us0012-demo-' + c.id, entityId: 'us0012-demo-' + c.entityId }));
     let children, subject, body;
     if (index === 3) {
